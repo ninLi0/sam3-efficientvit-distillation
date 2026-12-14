@@ -1,0 +1,456 @@
+{
+ "test_set": "cod10k-test",
+ "n_test": 2026,
+ "n_train_compared": 3040,
+ "rule": "automatic pair: 64x64 grayscale correlation >= 0.95 (also mirrored); borderline: best correlation in (0.8, 0.95), judged by eye in manual-verdicts.json; the deduplicated test set leaves out automatic pairs and 'same scene' verdicts",
+ "automatic_pairs": [
+  {
+   "test": "COD10K-CAM-1-Aquatic-3-Crab-32",
+   "train": "COD10K-CAM-1-Aquatic-3-Crab-32",
+   "train_split_part": "excluded",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 1.0
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-23-Cat-1506",
+   "train": "COD10K-CAM-2-Terrestrial-23-Cat-1506",
+   "train_split_part": "excluded",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 1.0
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-28-Deer-1762",
+   "train": "COD10K-CAM-2-Terrestrial-28-Deer-1796",
+   "train_split_part": "box_only",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 0.8067
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-31-Gecko-1892",
+   "train": "COD10K-CAM-2-Terrestrial-26-Chameleon-1694",
+   "train_split_part": "box_only",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 0.8314
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-31-Gecko-1895",
+   "train": "COD10K-CAM-2-Terrestrial-31-Gecko-1928",
+   "train_split_part": "box_only",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 0.9089
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-32-Giraffe-1932",
+   "train": "COD10K-CAM-2-Terrestrial-32-Giraffe-1930",
+   "train_split_part": "box_only",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 0.9827
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-57-Dragonfly-3566",
+   "train": "COD10K-CAM-3-Flying-57-Dragonfly-3567",
+   "train_split_part": "pilot",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": false,
+   "mask_iou": 0.9743
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-61-Katydid-4153",
+   "train": "COD10K-CAM-2-Terrestrial-46-StickInsect-2860",
+   "train_split_part": "human",
+   "thumb_corr": 0.9984,
+   "dhash_distance": 1,
+   "byte_identical": false,
+   "mask_iou": 0.559
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-65-Owl-4633",
+   "train": "COD10K-CAM-3-Flying-53-Bird-3205",
+   "train_split_part": "box_only",
+   "thumb_corr": 1.0,
+   "dhash_distance": 0,
+   "byte_identical": true,
+   "mask_iou": 0.9448
+  },
+  {
+   "test": "COD10K-CAM-4-Amphibian-68-Toad-4861",
+   "train": "COD10K-CAM-4-Amphibian-68-Toad-4823",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.9999,
+   "dhash_distance": 0,
+   "byte_identical": false,
+   "mask_iou": 0.8482
+  }
+ ],
+ "borderline_pairs": [
+  {
+   "test": "COD10K-CAM-2-Terrestrial-31-Gecko-1901",
+   "train": "COD10K-CAM-2-Terrestrial-31-Gecko-1912",
+   "train_split_part": "human",
+   "thumb_corr": 0.9296,
+   "dhash_distance": 3,
+   "byte_identical": false,
+   "mask_iou": 0.8979,
+   "verdict": "same scene",
+   "verdict_note": "same tree trunk and gecko as train Gecko-1912 (smaller, re-cropped)"
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-34-Human-2010",
+   "train": "COD10K-CAM-2-Terrestrial-34-Human-2044",
+   "train_split_part": "human",
+   "thumb_corr": 0.916,
+   "dhash_distance": 34,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": "different field"
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-23-Cat-1428",
+   "train": "COD10K-CAM-2-Terrestrial-40-Rabbit-2363",
+   "train_split_part": "human",
+   "thumb_corr": 0.9154,
+   "dhash_distance": 25,
+   "byte_identical": false,
+   "mask_iou": 0.0168,
+   "verdict": "unrelated",
+   "verdict_note": "sky over ground, different scene"
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-45-Spider-2540",
+   "train": "COD10K-CAM-2-Terrestrial-45-Spider-2664",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8995,
+   "dhash_distance": 5,
+   "byte_identical": false,
+   "mask_iou": 0.4953,
+   "verdict": "same scene",
+   "verdict_note": "same moss and branch as train Spider-2664"
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-38-Lizard-2288",
+   "train": "COD10K-CAM-2-Terrestrial-38-Lizard-2287",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8971,
+   "dhash_distance": 1,
+   "byte_identical": false,
+   "mask_iou": 0.2638,
+   "verdict": "same scene",
+   "verdict_note": "consecutive shot of train Lizard-2287"
+  },
+  {
+   "test": "COD10K-CAM-1-Aquatic-8-FrogFish-296",
+   "train": "COD10K-CAM-3-Flying-63-Mockingbird-4402",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8795,
+   "dhash_distance": 25,
+   "byte_identical": false,
+   "mask_iou": 0.0348,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-4-Amphibian-67-Frog-4764",
+   "train": "COD10K-CAM-2-Terrestrial-37-Lion-2118",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8753,
+   "dhash_distance": 35,
+   "byte_identical": false,
+   "mask_iou": 0.0165,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-55-Butterfly-3360",
+   "train": "COD10K-CAM-2-Terrestrial-29-Dog-1833",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8745,
+   "dhash_distance": 38,
+   "byte_identical": false,
+   "mask_iou": 0.0374,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-29-Dog-1820",
+   "train": "COD10K-CAM-2-Terrestrial-32-Giraffe-1946",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.868,
+   "dhash_distance": 23,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-1-Aquatic-7-Flounder-283",
+   "train": "COD10K-CAM-2-Terrestrial-34-Human-2044",
+   "train_split_part": "human",
+   "thumb_corr": 0.8551,
+   "dhash_distance": 28,
+   "byte_identical": false,
+   "mask_iou": 0.0203,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-23-Cat-1438",
+   "train": "COD10K-CAM-3-Flying-53-Bird-3188",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8524,
+   "dhash_distance": 31,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-27-Cheetah-1753",
+   "train": "COD10K-CAM-3-Flying-60-Heron-3910",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8519,
+   "dhash_distance": 27,
+   "byte_identical": false,
+   "mask_iou": 0.0007,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-44-Snake-2479",
+   "train": "COD10K-CAM-3-Flying-53-Bird-3188",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8517,
+   "dhash_distance": 30,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-27-Cheetah-1745",
+   "train": "COD10K-CAM-2-Terrestrial-37-Lion-2118",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8468,
+   "dhash_distance": 32,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-23-Cat-1530",
+   "train": "COD10K-CAM-3-Flying-63-Mockingbird-4402",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8428,
+   "dhash_distance": 45,
+   "byte_identical": false,
+   "mask_iou": 0.0418,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-36-Leopard-2072",
+   "train": "COD10K-CAM-3-Flying-63-Mockingbird-4401",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8387,
+   "dhash_distance": 28,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-56-Cicada-3508",
+   "train": "COD10K-CAM-3-Flying-61-Katydid-4070",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.838,
+   "dhash_distance": 24,
+   "byte_identical": false,
+   "mask_iou": 0.3278,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-23-Cat-1498",
+   "train": "COD10K-CAM-1-Aquatic-19-Stingaree-1193",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8317,
+   "dhash_distance": 34,
+   "byte_identical": false,
+   "mask_iou": 0.0186,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-42-Sciuridae-2386",
+   "train": "COD10K-CAM-3-Flying-61-Katydid-4239",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8302,
+   "dhash_distance": 20,
+   "byte_identical": false,
+   "mask_iou": 0.0775,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-1-Aquatic-8-FrogFish-295",
+   "train": "COD10K-CAM-3-Flying-60-Heron-3910",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8265,
+   "dhash_distance": 35,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-28-Deer-1766",
+   "train": "COD10K-CAM-2-Terrestrial-34-Human-2020",
+   "train_split_part": "human",
+   "thumb_corr": 0.8238,
+   "dhash_distance": 32,
+   "byte_identical": false,
+   "mask_iou": 0.0024,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-46-StickInsect-2825",
+   "train": "COD10K-CAM-2-Terrestrial-37-Lion-2118",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8225,
+   "dhash_distance": 32,
+   "byte_identical": false,
+   "mask_iou": 0.0114,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-4-Amphibian-67-Frog-4759",
+   "train": "COD10K-CAM-2-Terrestrial-24-Caterpillar-1588",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8213,
+   "dhash_distance": 16,
+   "byte_identical": false,
+   "mask_iou": 0.0188,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-24-Caterpillar-1596",
+   "train": "COD10K-CAM-2-Terrestrial-34-Human-2044",
+   "train_split_part": "human",
+   "thumb_corr": 0.8202,
+   "dhash_distance": 36,
+   "byte_identical": false,
+   "mask_iou": 0.0543,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-24-Caterpillar-1567",
+   "train": "COD10K-CAM-2-Terrestrial-34-Human-1972",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8167,
+   "dhash_distance": 17,
+   "byte_identical": false,
+   "mask_iou": 0.0041,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-40-Rabbit-2352",
+   "train": "COD10K-CAM-2-Terrestrial-40-Rabbit-2354",
+   "train_split_part": "pilot",
+   "thumb_corr": 0.8154,
+   "dhash_distance": 15,
+   "byte_identical": false,
+   "mask_iou": 1.0,
+   "verdict": "same scene",
+   "verdict_note": "consecutive shot of train Rabbit-2354 (same field, same hare)"
+  },
+  {
+   "test": "COD10K-CAM-3-Flying-61-Katydid-4220",
+   "train": "COD10K-CAM-3-Flying-61-Katydid-3969",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8118,
+   "dhash_distance": 6,
+   "byte_identical": false,
+   "mask_iou": 0.5124,
+   "verdict": "same scene",
+   "verdict_note": "same leaves and framing as train Katydid-3969"
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-29-Dog-1835",
+   "train": "COD10K-CAM-3-Flying-63-Mockingbird-4402",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8067,
+   "dhash_distance": 39,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-1-Aquatic-13-Pipefish-759",
+   "train": "COD10K-CAM-1-Aquatic-19-Stingaree-1193",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8053,
+   "dhash_distance": 32,
+   "byte_identical": false,
+   "mask_iou": 0.1708,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  },
+  {
+   "test": "COD10K-CAM-2-Terrestrial-45-Spider-2587",
+   "train": "COD10K-CAM-3-Flying-60-Heron-3910",
+   "train_split_part": "box_only",
+   "thumb_corr": 0.8052,
+   "dhash_distance": 27,
+   "byte_identical": false,
+   "mask_iou": 0.0,
+   "verdict": "unrelated",
+   "verdict_note": ""
+  }
+ ],
+ "unreviewed_borderline": [],
+ "excluded_from_deduplicated_set": [
+  "COD10K-CAM-1-Aquatic-3-Crab-32",
+  "COD10K-CAM-2-Terrestrial-23-Cat-1506",
+  "COD10K-CAM-2-Terrestrial-28-Deer-1762",
+  "COD10K-CAM-2-Terrestrial-31-Gecko-1892",
+  "COD10K-CAM-2-Terrestrial-31-Gecko-1895",
+  "COD10K-CAM-2-Terrestrial-31-Gecko-1901",
+  "COD10K-CAM-2-Terrestrial-32-Giraffe-1932",
+  "COD10K-CAM-2-Terrestrial-38-Lizard-2288",
+  "COD10K-CAM-2-Terrestrial-40-Rabbit-2352",
+  "COD10K-CAM-2-Terrestrial-45-Spider-2540",
+  "COD10K-CAM-3-Flying-57-Dragonfly-3566",
+  "COD10K-CAM-3-Flying-61-Katydid-4153",
+  "COD10K-CAM-3-Flying-61-Katydid-4220",
+  "COD10K-CAM-3-Flying-65-Owl-4633",
+  "COD10K-CAM-4-Amphibian-68-Toad-4861"
+ ],
+ "n_deduplicated": 2011,
+ "train_split_parts_of_excluded": {
+  "pilot": 2,
+  "human": 2,
+  "box_only": 9,
+  "excluded": 2,
+  "not in split": 0
+ }
+}

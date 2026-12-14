@@ -1,0 +1,160 @@
+[
+  {
+    "key": "camouflage-4027",
+    "dataset": "cod10k-test",
+    "image_id": "COD10K-CAM-3-Flying-61-Katydid-4027",
+    "title": "Leaf-shaped katydid",
+    "target": "Find the insect shaped like a green leaf.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        216.0,
+        0.0,
+        1020.0,
+        530.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 5.973465864629317e-05,
+    "student_iou": 0.8655565078976368
+  },
+  {
+    "key": "camouflage-2727",
+    "dataset": "cod10k-test",
+    "image_id": "COD10K-CAM-2-Terrestrial-45-Spider-2727",
+    "title": "Spider on bark",
+    "target": "Look for the thin spider legs against the bark.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        228.0,
+        31.0,
+        834.0,
+        659.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.1957764374549805,
+    "student_iou": 0.8061850173287124
+  },
+  {
+    "key": "camouflage-2772",
+    "dataset": "nc4k",
+    "image_id": "2772",
+    "title": "Mantis on moss",
+    "target": "The box surrounds the green mantis on the moss.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        117.0,
+        70.0,
+        972.0,
+        561.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.253339125817585,
+    "student_iou": 0.8782144088245433
+  },
+  {
+    "key": "camouflage-2300",
+    "dataset": "nc4k",
+    "image_id": "2300",
+    "title": "Grasshopper on dry leaves",
+    "target": "Look for the brown grasshopper against the dry leaves.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        0.0,
+        96.0,
+        600.0,
+        316.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.05057521692502681,
+    "student_iou": 0.8136381123364965
+  },
+  {
+    "key": "everyday-truck",
+    "jpeg_passes": 2,
+    "dataset": "coco-val2017",
+    "image_id": 515266,
+    "title": "Pickup truck",
+    "target": "An everyday-object example. The box marks the annotated truck.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        22,
+        63,
+        336,
+        224
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.9342604607888745,
+    "student_iou": 0.9209183673469388,
+    "annotation_id": 1797490
+  },
+  {
+    "key": "partial-4045",
+    "dataset": "nc4k",
+    "image_id": "4045",
+    "title": "Reef fish",
+    "target": "The target is the long fish in the middle of the box.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        2.0,
+        0.0,
+        416.0,
+        192.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.8859737276577417,
+    "student_iou": 0.6405287939152481,
+    "group": "failure"
+  },
+  {
+    "key": "partial-1516",
+    "dataset": "cod10k-test",
+    "image_id": "COD10K-CAM-2-Terrestrial-23-Cat-1516",
+    "title": "Cat on a patterned blanket",
+    "target": "The target is the cat resting on the blanket.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        106.0,
+        126.0,
+        937.0,
+        650.0
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.7868993516929665,
+    "student_iou": 0.546260605371666,
+    "group": "failure"
+  },
+  {
+    "key": "partial-coco-97278",
+    "dataset": "coco-val2017",
+    "image_id": 97278,
+    "title": "Snowboard",
+    "target": "The reference outline marks the board under the rider's feet.",
+    "prompt": {
+      "kind": "box",
+      "xyxy": [
+        0.0,
+        542.24,
+        399.8,
+        593.48
+      ]
+    },
+    "reference": "Released L0",
+    "reference_iou": 0.8545032203568789,
+    "student_iou": 0.6862467306015693,
+    "group": "failure",
+    "annotation_id": 620534
+  }
+]

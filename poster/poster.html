@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAM 3 to L0 distillation poster</title>
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>@page{size:48in 36in;margin:0}html{zoom:1}
+body{margin:0}
+a{color:#8b1a1a}a:hover{color:#0f1f33}
+.scores{width:100%;border-collapse:collapse;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.scores th,.scores td{text-align:right;padding:8px 6px;white-space:nowrap}
+.scores th:first-child,.scores td:first-child{text-align:left}
+.scores th{border-bottom:3px solid #1a1d23;font-weight:600}
+.dataset-scores .dataset-bands th{font-size:28px;text-align:center;padding:3px 6px 5px;border-bottom:1px solid #ccd2db}
+.dataset-scores .dataset-bands th:first-child{font-size:32px;text-align:left;vertical-align:bottom;border-bottom:3px solid #1a1d23}
+.dataset-scores .prompt-labels th{font-size:28px}
+.dataset-scores .prompt-labels th:first-child{text-align:right}
+.dataset-scores .coco-start,.dataset-scores tbody td:nth-child(4){border-left:2px solid #ccd2db;padding-left:12px}
+.examples figure{margin:0}
+.examples figcaption{font-size:34px;font-weight:600;margin-bottom:8px}
+.example-image img{display:block;width:100%;height:auto;border-radius:12px}
+.example-image--nc4k{aspect-ratio:880 / 160;overflow:hidden;border-radius:12px}
+.example-image--nc4k img{margin-top:-3.636%}
+.example-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:29px;line-height:1.3;margin-top:8px;color:#4a505c}
+.example-labels strong{color:#1a1d23;display:block}
+</style>
+
+<div style="width: 4608px; height: 3456px; box-sizing: border-box; background: #ffffff; color: #1a1d23; font-family: Inter, system-ui, sans-serif; font-size: 40px; line-height: 1.45; display: flex; flex-direction: column">
+
+<!-- Header band -->
+<header style="background: #8b1a1a; color: #ffffff; padding: 88px 120px 80px; display: flex; justify-content: space-between; align-items: flex-end; gap: 120px">
+<div style="display: flex; flex-direction: column; gap: 28px; max-width: 3300px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 132px; line-height: 1.05; font-weight: 700; letter-spacing: -2px; text-wrap: balance">Teaching a tiny segmenter to see camouflage: distilling SAM 3 into EfficientViT-SAM-L0</h1>
+<p style="margin: 0; font-size: 52px; line-height: 1.3; color: #f6dede">Can SAM 3's masks, added to only 500 human masks, make L0 more accurate on hidden animals at about the same inference speed? <b style="color:#ffffff">Yes: about +2 IoU points on two camouflage test sets.</b></p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; text-align: right; flex-shrink: 0">
+<div style="font-size: 50px; font-weight: 600">Samantha Shih · Linjian Ni · Daniel Harianto</div>
+<div style="font-size: 42px; color: #f6dede">MIT 6.5940 TinyML and Efficient Deep Learning · Fall 2026</div>
+</div>
+</header>
+
+<!-- Columns -->
+<main style="flex: 1; min-height: 0; padding: 64px 120px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 96px">
+
+<!-- Column 1: Motivation -->
+<section style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 76px; line-height: 1.1; color: #8b1a1a; border-bottom: 6px solid #8b1a1a; padding-bottom: 20px">1 · The blind spot</h2>
+<p style="margin: 0">EfficientViT-SAM-L0 (34.8M parameters) segments an object from a box prompt fast enough for modest hardware. On the pet images, it nearly matches the human outlines (96.5% IoU with exact boxes). It struggles on <b>camouflaged animals and fine structures</b>, and imprecise boxes make the task harder.</p>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 36px; font-weight: 600; color: #4a505c">Mean IoU (%), single mask, box around the object</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 38px">
+<thead>
+<tr style="border-bottom: 3px solid #1a1d23">
+<th style="text-align: left; padding: 12px 8px; font-weight: 600">Dataset</th>
+<th style="text-align: right; padding: 12px 8px; font-weight: 600">L0</th>
+<th style="text-align: right; padding: 12px 8px; font-weight: 600">L0, ±10% box</th>
+<th style="text-align: right; padding: 12px 8px; font-weight: 600">SAM 2.1-L</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">Oxford-IIIT Pet</td><td style="text-align: right; padding: 12px 8px">96.5</td><td style="text-align: right; padding: 12px 8px">77.7</td><td style="text-align: right; padding: 12px 8px">97.7</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6; background: #fff1e8"><td style="padding: 12px 8px; font-weight: 600">COD10K (camouflage)</td><td style="text-align: right; padding: 12px 8px; font-weight: 600">73.6</td><td style="text-align: right; padding: 12px 8px">61.6</td><td style="text-align: right; padding: 12px 8px; font-weight: 600">81.9</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">ThinObject-5K</td><td style="text-align: right; padding: 12px 8px">75.1</td><td style="text-align: right; padding: 12px 8px">56.0</td><td style="text-align: right; padding: 12px 8px">83.5</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">DIS5K (fine detail)</td><td style="text-align: right; padding: 12px 8px">64.7</td><td style="text-align: right; padding: 12px 8px">43.6</td><td style="text-align: right; padding: 12px 8px">63.6</td></tr>
+</tbody>
+</table>
+<div style="font-size: 32px; color: #4a505c">75% of COD10K images score below 90 IoU, versus 7% of pets.</div>
+</div>
+
+<div style="background: #f1f4f8; border-radius: 24px; padding: 24px 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 48px; font-weight: 700; color: #8b1a1a">The labeling problem</div>
+<p style="margin: 0">Masks of camouflaged objects are slow to draw. Boxes are cheap. A large teacher that turns <b>boxes into masks</b> could label many more training images. SAM 3 (about 860M parameters, about 25× as many parameters as L0) is the natural teacher.</p>
+</div>
+
+<div class="examples" style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<div style="font-size: 36px; font-weight: 600; color: #4a505c">Two selected test examples</div>
+<p style="font-size: 30px; color: #4a505c; margin: 5px 0 0">Color shows each mask. IoU (intersection over union) is the area covered by both masks divided by the area covered by either.</p>
+</div>
+<figure>
+<figcaption>COD10K chameleon</figcaption>
+<div class="example-image"><img src="img/cod10k-test-gain/comparison.jpg" alt="Four views of a chameleon with the box prompt, human mask, and both model predictions"></div>
+<div class="example-labels"><span>Box prompt</span><span>Human annotation</span><span>L0 trained on<br>500 human masks<strong>5.0% IoU</strong></span><span>L0 trained with<br>SAM 3 labels<strong>82.1% IoU</strong></span></div>
+</figure>
+<figure>
+<figcaption>NC4K image 2127</figcaption>
+<div class="example-image example-image--nc4k"><img src="img/nc4k-gain/comparison.jpg" alt="NC4K image 2127 with the box prompt followed by the human mask and both model predictions in green"></div>
+<div class="example-labels"><span>Box prompt</span><span>Human annotation</span><span>L0 trained on<br>500 human masks<strong>14.2% IoU</strong></span><span>L0 trained with<br>SAM 3 labels<strong>92.3% IoU</strong></span></div>
+</figure>
+</div>
+</section>
+
+<!-- Column 2: Method -->
+<section style="display: flex; flex-direction: column; gap: 48px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 76px; line-height: 1.1; color: #8b1a1a; border-bottom: 6px solid #8b1a1a; padding-bottom: 20px">2 · Method</h2>
+
+<!-- Pipeline -->
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0; border: 3px solid #1a1d23; border-radius: 20px; padding: 24px; text-align: center; font-size: 34px; line-height: 1.3"><b>Image + box</b><br>2,238 boxes from human outlines</div>
+<svg width="56" height="40" viewbox="0 0 56 40" aria-hidden="true" style="flex-shrink: 0"><path d="M2 20H48M34 6l16 14-16 14" fill="none" stroke="#1a1d23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 1; min-width: 0; background: #fde3d3; border: 3px solid #c2501a; border-radius: 20px; padding: 24px; text-align: center; font-size: 34px; line-height: 1.3"><b>SAM 3 teacher</b><br>860M, frozen, offline</div>
+<svg width="56" height="40" viewbox="0 0 56 40" aria-hidden="true" style="flex-shrink: 0"><path d="M2 20H48M34 6l16 14-16 14" fill="none" stroke="#1a1d23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 1; min-width: 0; border: 3px solid #1a1d23; border-radius: 20px; padding: 24px; text-align: center; font-size: 34px; line-height: 1.3"><b>Mask label</b><br>single mask, logit &gt; 0</div>
+</div>
+<div style="display: flex; justify-content: flex-end; padding-right: 150px">
+<svg width="40" height="56" viewbox="0 0 40 56" aria-hidden="true"><path d="M20 2V48M6 34l14 16 14-16" fill="none" stroke="#1a1d23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0; border: 3px solid #1a1d23; border-radius: 20px; padding: 24px; text-align: center; font-size: 34px; line-height: 1.3"><b>Same model size</b><br>architecture and input size unchanged</div>
+<svg width="56" height="40" viewbox="0 0 56 40" aria-hidden="true" style="flex-shrink: 0"><path d="M54 20H8M22 6L6 20l16 14" fill="none" stroke="#1a1d23" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 2.1; min-width: 0; background: #dbe9fb; border: 3px solid #1a5fb4; border-radius: 20px; padding: 24px; text-align: center; font-size: 34px; line-height: 1.3"><b>L0 student</b> (34.8M), fine-tuned on<br>500 human masks + teacher masks</div>
+</div>
+</div>
+
+<!-- Split bar -->
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 36px; font-weight: 600; color: #4a505c">Frozen split of 3,038 COD10K training images</div>
+<div style="display: flex; gap: 4px; height: 96px; border-radius: 12px; overflow: hidden">
+<div style="width: 9.9%; background: #9aa3b0"></div>
+<div style="width: 16.5%; background: #8b1a1a"></div>
+<div style="flex: 1; background: #f47230"></div>
+</div>
+<div style="display: flex; gap: 4px; font-size: 32px; line-height: 1.25">
+<div style="width: 9.9%"><b>300</b><br>pilot</div>
+<div style="width: 16.5%; padding-left: 8px"><b>500</b><br>human masks</div>
+<div style="flex: 1; padding-left: 8px"><b>2,238</b> box only<br>labeled by SAM 3 or a separate Human-500 L0</div>
+</div>
+</div>
+
+<!-- Runs -->
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 36px; font-weight: 600; color: #4a505c">Training runs: who draws the masks</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 36px; line-height: 1.3">
+<thead>
+<tr style="border-bottom: 3px solid #1a1d23">
+<th style="text-align: left; padding: 12px 8px; font-weight: 600">Run</th>
+<th style="text-align: left; padding: 12px 8px; font-weight: 600">500</th>
+<th style="text-align: left; padding: 12px 8px; font-weight: 600">2,238</th>
+<th style="text-align: left; padding: 12px 8px; font-weight: 600">Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">Human-500</td><td style="padding: 12px 8px">human</td><td style="padding: 12px 8px">—</td><td style="padding: 12px 8px">baseline</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6; background: #fff1e8"><td style="padding: 12px 8px; font-weight: 700">+ SAM 3</td><td style="padding: 12px 8px">human</td><td style="padding: 12px 8px">SAM 3</td><td style="padding: 12px 8px; font-weight: 700">main test</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">+ self</td><td style="padding: 12px 8px">human</td><td style="padding: 12px 8px">L0</td><td style="padding: 12px 8px">matched-image control</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">SAM 3 only</td><td style="padding: 12px 8px">SAM 3</td><td style="padding: 12px 8px">SAM 3</td><td style="padding: 12px 8px">teacher-only comparison</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td style="padding: 12px 8px">Human-all</td><td style="padding: 12px 8px">human</td><td style="padding: 12px 8px">human</td><td style="padding: 12px 8px">upper reference</td></tr>
+</tbody>
+</table>
+<div style="font-size: 32px; color: #4a505c">First three runs: 3 seeds each. Ablations: train only 2% of L0 (0.69M params); temperature-2 soft teacher labels.</div>
+</div>
+
+<div style="background: #f1f4f8; border-radius: 24px; padding: 40px 48px; display: flex; flex-direction: column; gap: 14px; font-size: 36px; line-height: 1.4">
+<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 44px; font-weight: 700; color: #8b1a1a">How we trained and tested L0</div>
+<div>Each of the three main variants started from released L0. We trained each three times, with <b>2,000 updates</b> and <b>16 images per update</b>.</div>
+<div>For half the training examples, we shifted box edges by up to 10% and kept the target outline fixed.</div>
+<div style="font-size: 30px; color: #4a505c">AdamW with a cosine schedule. Mask loss uses BCE and Dice (20:1). We fit the predicted IoU using mean squared error.</div>
+<div>We tested exact boxes on <b>COD10K</b> (2,026 images) and <b>NC4K</b> (4,121 images). <b>COCO</b> checks accuracy on everyday objects.</div>
+</div>
+</section>
+
+<!-- Column 3: Pilot -->
+<section style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 76px; line-height: 1.1; color: #8b1a1a; border-bottom: 6px solid #8b1a1a; padding-bottom: 20px">3 · Pilot: is SAM 3 better?</h2>
+<p style="margin: 0">Before fine-tuning L0, we tested all three models using the same boxes on 300 images from each dataset.</p>
+
+<!-- Bar chart -->
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 16px">
+<figcaption style="font-size: 36px; font-weight: 600; color: #4a505c">Mean IoU (%), exact box, 300 pilot images per domain</figcaption>
+<svg viewbox="0 0 1050 620" width="100%" role="img" aria-label="Bar chart. COD10K: L0 73.8, SAM 2.1-L 82.0, SAM 3 82.8. DIS5K: L0 76.4, SAM 2.1-L 71.9, SAM 3 71.8." style="font-family: Inter, sans-serif">
+<g stroke="#e3e6eb" stroke-width="2">
+<line x1="260" y1="40" x2="260" y2="560"></line>
+<line x1="404" y1="40" x2="404" y2="560"></line>
+<line x1="548" y1="40" x2="548" y2="560"></line>
+<line x1="692" y1="40" x2="692" y2="560"></line>
+<line x1="836" y1="40" x2="836" y2="560"></line>
+<line x1="980" y1="40" x2="980" y2="560"></line>
+</g>
+<g font-size="28" fill="#4a505c" text-anchor="middle">
+<text x="260" y="600">0</text><text x="404" y="600">20</text><text x="548" y="600">40</text><text x="692" y="600">60</text><text x="836" y="600">80</text><text x="980" y="600">100</text>
+</g>
+<text x="0" y="34" font-size="34" font-weight="700" fill="#1a1d23">COD10K (camouflage)</text>
+<g font-size="32" fill="#1a1d23">
+<text x="0" y="90">L0</text><text x="0" y="150">SAM 2.1-L</text><text x="0" y="210">SAM 3</text>
+</g>
+<rect x="260" y="60" width="531" height="44" rx="4" fill="#257de0"></rect>
+<rect x="260" y="120" width="590" height="44" rx="4" fill="#00b894"></rect>
+<rect x="260" y="180" width="596" height="44" rx="4" fill="#f47230"></rect>
+<g font-size="32" font-weight="600" fill="#1a1d23">
+<text x="801" y="92">73.8</text><text x="860" y="152">82.0</text><text x="866" y="212">82.8</text>
+</g>
+<text x="0" y="314" font-size="34" font-weight="700" fill="#1a1d23">DIS5K (fine detail)</text>
+<g font-size="32" fill="#1a1d23">
+<text x="0" y="370">L0</text><text x="0" y="430">SAM 2.1-L</text><text x="0" y="490">SAM 3</text>
+</g>
+<rect x="260" y="340" width="550" height="44" rx="4" fill="#257de0"></rect>
+<rect x="260" y="400" width="518" height="44" rx="4" fill="#00b894"></rect>
+<rect x="260" y="460" width="517" height="44" rx="4" fill="#f47230"></rect>
+<g font-size="32" font-weight="600" fill="#1a1d23">
+<text x="820" y="372">76.4</text><text x="788" y="432">71.9</text><text x="787" y="492">71.8</text>
+</g>
+</svg>
+<div style="font-size: 30px; color: #4a505c">L0: top-ranked of 3 masks. SAM 3 and SAM 2.1-L: single mask. SAM 3 supplied the training labels.</div>
+</figure>
+
+<div style="background: #f1f4f8; border-radius: 20px; padding: 20px 28px; font-size: 31px; line-height: 1.35">
+<div><b>COD10K:</b> SAM 3 led by <b>9.1 IoU points</b> [95% CI 7.5, 10.7] and won on 85% of images.</div>
+<div style="margin-top: 8px"><b>DIS5K:</b> SAM 3 trailed by <b>4.7 IoU points</b> [95% CI −7.2, −2.2] and won on 47% of images.</div>
+</div>
+<p style="margin: 0; font-weight: 600">→ We distill on COD10K. On DIS5K, SAM 3 trailed L0 in the pilot.</p>
+
+<!-- Line chart -->
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 16px">
+<figcaption style="font-size: 36px; font-weight: 600; color: #4a505c">COD10K pilot mean IoU (%) as box edges shift</figcaption>
+<div style="display: flex; gap: 40px; font-size: 30px; align-items: center">
+<span style="display: flex; align-items: center; gap: 12px"><svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#f47230" stroke-width="6" stroke-linecap="round"></line></svg>SAM 3, single mask</span>
+<span style="display: flex; align-items: center; gap: 12px"><svg width="44" height="12" aria-hidden="true"><line x1="0" y1="6" x2="44" y2="6" stroke="#257de0" stroke-width="6" stroke-linecap="round"></line></svg>L0, top-ranked</span>
+</div>
+<svg viewbox="0 0 1050 500" width="100%" role="img" aria-label="Line chart, box jitter 0, 5, 10, 20 percent. SAM 3: 82.8, 82.0, 77.9, 64.7. L0: 73.8, 70.8, 65.5, 53.4." style="font-family: Inter, sans-serif">
+<g stroke="#e3e6eb" stroke-width="2">
+<line x1="100" y1="40" x2="900" y2="40"></line>
+<line x1="100" y1="120" x2="900" y2="120"></line>
+<line x1="100" y1="200" x2="900" y2="200"></line>
+<line x1="100" y1="280" x2="900" y2="280"></line>
+<line x1="100" y1="360" x2="900" y2="360"></line>
+</g>
+<line x1="100" y1="440" x2="900" y2="440" stroke="#9aa3b0" stroke-width="2"></line>
+<g font-size="28" fill="#4a505c" text-anchor="end">
+<text x="84" y="50">90</text><text x="84" y="130">80</text><text x="84" y="210">70</text><text x="84" y="290">60</text><text x="84" y="370">50</text><text x="84" y="450">40</text>
+</g>
+<g font-size="28" fill="#4a505c" text-anchor="middle">
+<text x="120" y="484">exact</text><text x="315" y="484">±5%</text><text x="510" y="484">±10%</text><text x="900" y="484">±20%</text>
+</g>
+<polyline points="120,97.6 315,104 510,136.8 900,242.4" fill="none" stroke="#f47230" stroke-width="5" stroke-linejoin="round"></polyline>
+<polyline points="120,169.6 315,193.6 510,236 900,332.8" fill="none" stroke="#257de0" stroke-width="5" stroke-linejoin="round"></polyline>
+<g stroke="#ffffff" stroke-width="3">
+<circle cx="120" cy="97.6" r="9" fill="#f47230"></circle><circle cx="315" cy="104" r="9" fill="#f47230"></circle><circle cx="510" cy="136.8" r="9" fill="#f47230"></circle><circle cx="900" cy="242.4" r="9" fill="#f47230"></circle>
+<circle cx="120" cy="169.6" r="9" fill="#257de0"></circle><circle cx="315" cy="193.6" r="9" fill="#257de0"></circle><circle cx="510" cy="236" r="9" fill="#257de0"></circle><circle cx="900" cy="332.8" r="9" fill="#257de0"></circle>
+</g>
+<g font-size="30" font-weight="600" fill="#1a1d23">
+<text x="920" y="252">64.7</text><text x="920" y="343">53.4</text>
+<text x="120" y="80" text-anchor="middle">82.8</text><text x="120" y="215" text-anchor="middle">73.8</text>
+</g>
+</svg>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 3px solid #e3e6eb; padding-top: 20px">
+<figcaption style="font-size: 36px; font-weight: 700; color: #8b1a1a">Accuracy vs. inference latency</figcaption>
+<svg viewBox="0 0 1050 338" width="100%" role="img" aria-label="COD10K test mean IoU versus median H100 inference latency. Released L0: 72.43 percent IoU, 10.22 milliseconds. Distilled L0: 77.93 percent IoU, 10.40 milliseconds. SAM 3 teacher: 81.38 percent IoU, 26.82 milliseconds." style="font-family: Inter, sans-serif">
+<line x1="110" y1="260" x2="1000" y2="260" stroke="#9aa3b0" stroke-width="2"/><line x1="110" y1="190" x2="1000" y2="190" stroke="#e3e6eb" stroke-width="2"/><line x1="110" y1="120" x2="1000" y2="120" stroke="#e3e6eb" stroke-width="2"/><line x1="110" y1="50" x2="1000" y2="50" stroke="#e3e6eb" stroke-width="2"/><line x1="110.00" y1="260" x2="110.00" y2="268" stroke="#9aa3b0" stroke-width="2"/><line x1="406.67" y1="260" x2="406.67" y2="268" stroke="#9aa3b0" stroke-width="2"/><line x1="703.33" y1="260" x2="703.33" y2="268" stroke="#9aa3b0" stroke-width="2"/><line x1="1000.00" y1="260" x2="1000.00" y2="268" stroke="#9aa3b0" stroke-width="2"/>
+<g font-size="28" fill="#4a505c">
+<text x="16" y="28">COD10K test mean IoU (%) · exact box</text>
+<text x="95" y="269" text-anchor="end">70</text><text x="95" y="199" text-anchor="end">75</text><text x="95" y="129" text-anchor="end">80</text><text x="95" y="59" text-anchor="end">85</text><text x="110.00" y="295" text-anchor="middle">0</text><text x="406.67" y="295" text-anchor="middle">10</text><text x="703.33" y="295" text-anchor="middle">20</text><text x="1000.00" y="295" text-anchor="middle">30</text>
+<text x="555" y="331" text-anchor="middle">H100 median image-to-mask latency (ms)</text>
+</g>
+<circle cx="413.19" cy="225.98" r="13" fill="#257de0" stroke="white" stroke-width="3"/><text x="438" y="219" text-anchor="start" font-size="30" font-weight="700" fill="#257de0">Released L0</text><text x="438" y="250" text-anchor="start" font-size="28" fill="#1a1d23">72.43% · 10.22 ms</text><circle cx="418.53" cy="148.98" r="13" fill="#8b1a1a" stroke="white" stroke-width="3"/><text x="443" y="139" text-anchor="start" font-size="30" font-weight="700" fill="#8b1a1a">Distilled L0</text><text x="443" y="170" text-anchor="start" font-size="28" fill="#1a1d23">77.93% · 10.40 ms</text><circle cx="905.66" cy="100.68" r="13" fill="#c2501a" stroke="white" stroke-width="3"/><text x="874" y="76" text-anchor="end" font-size="30" font-weight="700" fill="#c2501a">SAM 3 teacher</text><text x="874" y="107" text-anchor="end" font-size="28" fill="#1a1d23">81.38% · 26.82 ms</text>
+</svg>
+<div style="font-size: 29px; line-height: 1.3; color: #4a505c">Latency uses 60 COD10K and NC4K images, one image and box at a time. Student IoU averages three runs. Latency uses one student checkpoint.</div>
+</figure>
+</section>
+
+<!-- Column 4: Labels + status -->
+<section style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 76px; line-height: 1.1; color: #8b1a1a; border-bottom: 6px solid #8b1a1a; padding-bottom: 20px">4 · Labels and results</h2>
+<p style="margin: 16px 0 0"><b>SAM 3 supplied 82% of the student’s training masks</b> (2,238 of 2,738). The label-generation run processed <b>3,038 existing boxes in about 15 minutes</b>.</p>
+
+<!-- Histogram -->
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 16px">
+<figcaption style="font-size: 36px; font-weight: 600; color: #4a505c">SAM 3 labels by IoU with the human mask (3,038 images)</figcaption>
+<svg viewbox="0 0 1050 520" width="100%" role="img" aria-label="Histogram of IoU with human masks in bins of 10 percentage points: 36, 21, 20, 33, 55, 110, 152, 374, 989, 1248. Median 88.2 percent." style="font-family: Inter, sans-serif">
+<g stroke="#e3e6eb" stroke-width="2">
+<line x1="100" y1="122.3" x2="1010" y2="122.3"></line>
+<line x1="100" y1="276.2" x2="1010" y2="276.2"></line>
+</g>
+<line x1="100" y1="430" x2="1010" y2="430" stroke="#9aa3b0" stroke-width="2"></line>
+<g font-size="28" fill="#4a505c" text-anchor="end">
+<text x="84" y="440">0</text><text x="84" y="286">500</text><text x="84" y="132">1,000</text>
+</g>
+<g fill="#f47230">
+<rect x="102" y="418.9" width="87" height="11.1" rx="4"></rect>
+<rect x="193" y="423.5" width="87" height="6.5" rx="3"></rect>
+<rect x="284" y="423.8" width="87" height="6.2" rx="3"></rect>
+<rect x="375" y="419.8" width="87" height="10.2" rx="4"></rect>
+<rect x="466" y="413.1" width="87" height="16.9" rx="4"></rect>
+<rect x="557" y="396.2" width="87" height="33.8" rx="4"></rect>
+<rect x="648" y="383.2" width="87" height="46.8" rx="4"></rect>
+<rect x="739" y="314.9" width="87" height="115.1" rx="4"></rect>
+<rect x="830" y="125.7" width="87" height="304.3" rx="4"></rect>
+<rect x="921" y="46" width="87" height="384" rx="4"></rect>
+</g>
+<line x1="902.6" y1="20" x2="902.6" y2="430" stroke="#1a1d23" stroke-width="3" stroke-dasharray="10 8"></line>
+<text x="890" y="34" font-size="28" font-weight="600" fill="#1a1d23" text-anchor="end">median 88.2%</text>
+<g font-size="28" font-weight="600" fill="#1a1d23" text-anchor="middle">
+<text x="873.5" y="113">989</text><text x="964.5" y="34">1,248</text><text x="785.5" y="303">374</text>
+</g>
+<g font-size="28" fill="#4a505c" text-anchor="middle">
+<text x="100" y="474">0</text><text x="282" y="474">20</text><text x="464" y="474">40</text><text x="646" y="474">60</text><text x="828" y="474">80</text><text x="1010" y="474">100</text>
+</g>
+<text x="555" y="514" font-size="28" fill="#4a505c" text-anchor="middle">IoU with human mask (%)</text>
+</svg>
+<div style="font-size: 32px; color: #4a505c">Against human annotations, SAM 3 averaged <b>82.5% mask IoU</b> and <b>74.0% boundary IoU</b>. <b>5.4%</b> of masks scored below <b>50% IoU</b>.</div>
+</figure>
+
+<!-- Data audit -->
+<div style="background: #f1f4f8; border-radius: 24px; padding: 32px 48px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 44px; font-weight: 700; color: #8b1a1a">Checking for test-set overlap</div>
+<p style="margin: 0; font-size: 34px; line-height: 1.4">We reran the tests after removing <b>15</b> COD10K and <b>5</b> NC4K images that matched training images or scenes. The student still beat both controls on both sets.</p>
+</div>
+
+<!-- Main result -->
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 33px; font-weight: 600; color: #4a505c">Mean IoU (%)</div>
+<table class="scores dataset-scores" aria-label="Mean IoU by dataset and prompt">
+<colgroup><col></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+<thead>
+<tr class="dataset-bands"><th scope="col" rowspan="2">Model</th><th scope="colgroup" colspan="2">Camouflage · exact box</th><th scope="colgroup" colspan="2" class="coco-start">COCO val2017</th></tr>
+<tr class="prompt-labels"><th scope="col">COD10K box</th><th scope="col">NC4K box</th><th scope="col" class="coco-start">COCO box</th><th scope="col">COCO click</th></tr>
+</thead>
+<tbody>
+<tr style="border-bottom: 1px solid #c9ced6; "><td>Released L0</td><td>72.43</td><td>78.91</td><td>78.50</td><td>55.32</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6; "><td>500 human masks</td><td>75.97</td><td>80.10</td><td>69.76</td><td>50.55</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6; "><td>+ L0-made masks</td><td>75.92</td><td>80.05</td><td>71.01</td><td>50.99</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6; background: #fff1e8; font-weight: 700"><td>+ SAM 3 masks</td><td>77.93</td><td>82.16</td><td>74.08</td><td>52.43</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td>SAM 3 teacher</td><td>81.38</td><td>85.45</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+<div style="font-size: 30px; color: #4a505c">Each fine-tuned score averages three runs.</div>
+<div style="font-size: 33px; font-weight: 600; color: #4a505c; margin-top: 8px">Student gain over controls, IoU points [95% CI]</div>
+<table class="scores" aria-label="Paired confidence intervals for the SAM 3 student's gains">
+<thead><tr><th>Control</th><th>COD10K</th><th>NC4K</th></tr></thead>
+<tbody>
+<tr style="border-bottom: 1px solid #c9ced6"><td>500 human masks</td><td>+1.96 [1.59, 2.33]</td><td>+2.06 [1.80, 2.31]</td></tr>
+<tr style="border-bottom: 1px solid #c9ced6"><td>+ L0-made masks</td><td>+2.00 [1.60, 2.40]</td><td>+2.11 [1.86, 2.38]</td></tr>
+</tbody>
+</table>
+<div style="font-size: 30px; color: #4a505c">Paired bootstrap over test images with the three trained seeds fixed.</div>
+</div>
+
+<div style="background: #fff1e8; border-radius: 24px; padding: 30px 36px; display: flex; flex-direction: column; gap: 12px; font-size: 32px; line-height: 1.35">
+<div style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 40px; font-weight: 700; color: #8b1a1a">Takeaways</div>
+<ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px">
+<li>With the same extra images and boxes, SAM 3 masks improved camouflage IoU by <b>about 2 points</b> over L0-made masks.</li>
+<li>Compared with released L0, the student lost <b>4.42 COCO box IoU points</b> and <b>2.89 COCO one-click IoU points</b>. Both drops exceeded our one-point target.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer style="padding: 40px 120px 56px; display: flex; justify-content: space-between; gap: 80px; font-size: 28px; color: #4a505c; border-top: 2px solid #e3e6eb; margin-top: 56px">
+<div>EfficientViT-SAM (Zhang et al., 2024) · SAM 3 (Meta, 2025) · SAM 2 (Ravi et al., 2024) · COD10K (Fan et al., 2020) · NC4K (Lv et al., 2021) · DIS5K (Qin et al., 2022)</div>
+<div style="flex-shrink: 0">Compute: MIT ORCD</div>
+</footer>
+</div>
+
+</body>
+</html>

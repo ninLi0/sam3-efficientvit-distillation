@@ -1,0 +1,12 @@
+pilot,count,check,model,mask_iou_pct,boundary_iou_pct
+COD10K,299,domain selection,l0,73.694541,
+COD10K,299,domain selection,sam21,81.943545,
+COD10K,299,domain selection,sam3,82.777518,
+COD10K,299,soft targets,t1,78.088923,67.891721
+COD10K,299,soft targets,t2,78.239366,67.438785
+COD10K,299,soft targets,t4,77.831149,66.955027
+COD10K,299,soft targets,pairs,78.989948,68.384898
+COD10K,299,soft targets,features,77.696251,66.857507
+COD10K,299,encoder rate,3e-6,75.439456,
+COD10K,299,encoder rate,1e-5,74.855944,
+COD10K,299,encoder rate,3e-5,75.925375,

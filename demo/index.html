@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare masks · TinyML</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  color: #241e21;
+  background: #f7f5f3;
+  --line: #e2dcd8;
+  --quiet: #655b61;
+  --accent: #822940;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(1420px, 100%); margin: auto; padding: 28px clamp(14px, 3vw, 44px) 40px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(27px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.1; }
+h2 { font-size: 17px; letter-spacing: -.01em; }
+p, small { color: var(--quiet); }
+.intro { margin-top: 7px; font-size: 15px; }
+button { font: inherit; cursor: pointer; }
+a.control { text-decoration: none; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .48; }
+.control { padding: 8px 13px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: inherit; font-weight: 600; font-size: 14px; }
+.control:hover:not(:disabled) { border-color: var(--accent); }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sample-section { margin: 25px 0 16px; }
+.sample-heading { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sample-filter { display: flex; gap: 5px; }
+.sample-filter .control { font-size: 12px; padding: 5px 9px; }
+.sample-filter .control[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: #f8eef1; }
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 8px; margin-top: 8px; }
+.sample { min-width: 0; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #3d3338; text-align: left; }
+.sample:hover { border-color: var(--accent); }
+.sample[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--accent); }
+.sample img { display: block; width: 100%; height: clamp(50px, 7vw, 85px); object-fit: cover; border-radius: 5px; }
+.sample span { display: block; padding: 5px 4px 2px; font-size: 12px; line-height: 1.2; font-weight: 650; }
+.target-note { font-size: 14px; margin: -5px 0 12px; }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 13px; }
+.status { font-size: 14px; }
+.status.error { color: #873028; }
+.workspace { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; }
+.panel-heading { padding: 12px 14px 9px; }
+.panel-heading p { font-size: 12px; margin-top: 3px; }
+.media { display: grid; place-items: center; min-height: 235px; background: #ede9e6; }
+canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 375px; }
+#input-image { cursor: crosshair; touch-action: none; }
+.run-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 14px; margin: 0; border-top: 1px solid var(--line); background: #fff; }
+.run-stats dt { color: var(--quiet); font-size: 12px; }
+.run-stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.run-note { margin: 8px 0 0; font-size: 12px; }
+.placeholder { padding: 12px; text-align: center; font-size: 13px; color: var(--quiet); }
+details { border: 1px solid var(--line); border-radius: 10px; margin-top: 16px; padding: 10px 13px; background: #fff; }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+details p { margin-top: 8px; font-size: 13px; }
+details img { display: block; width: min(100%, 1000px); height: auto; margin-top: 9px; border-radius: 7px; }
+@media (max-width: 1050px) {
+  .samples { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sample img { height: 45px; aspect-ratio: auto; }
+  .media { min-height: 165px; }
+}
+@media (max-width: 680px) {
+  .workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .input { grid-column: 1 / -1; }
+  .input .media { min-height: 165px; }
+  .input canvas { max-height: 200px; }
+  .media { min-height: 160px; }
+}
+@media (max-width: 430px) {
+  .samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workspace { gap: 7px; }
+  .panel-heading { padding: 8px; }
+  .panel-heading h2 { font-size: 15px; }
+  .controls .status { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="poster-heading">Compare segmentation masks</h1>
+      <p class="intro">Same photo and box. Compare the original L0 with the same model fine-tuned for camouflage.</p>
+    </div>
+    <div class="controls"><a class="control" href="/saved.html">Saved examples</a><button class="control" type="button" id="upload-button">Upload image</button></div>
+    <input id="upload" type="file" accept="image/*" hidden>
+  </header>
+
+  <section class="sample-section" aria-labelledby="sample-heading">
+    <div class="sample-heading">
+      <h2 id="sample-heading">Selected examples</h2>
+      <div class="sample-filter" id="sample-filter" role="group" aria-label="Types of example" hidden>
+        <button class="control" type="button" id="sample-start" aria-pressed="true">Start here</button>
+        <button class="control" type="button" id="sample-failures" aria-pressed="false">Where it struggles</button>
+      </div>
+    </div>
+    <div class="samples" id="samples" role="group" aria-label="Sample images"></div>
+  </section>
+
+  <p id="target-note" class="target-note" hidden></p>
+  <div class="controls">
+    <button class="control primary" type="button" id="predict" disabled>Compare both models</button>
+    <button class="control" type="button" id="reset" disabled>Clear box</button>
+    <p class="status" id="status" role="status">Loading examples…</p>
+  </div>
+
+  <div class="workspace" aria-label="Image and model outputs">
+    <section class="panel input">
+      <div class="panel-heading"><h2 id="image-title">Draw a box</h2><p>Drag a box to run both models.</p></div>
+      <div class="media">
+        <p class="placeholder" id="input-placeholder">Choose a sample or upload an image.</p>
+        <canvas id="input-image" role="img" aria-label="Selected image. Drag to draw a box around an object." hidden></canvas>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><h2>Released L0</h2><p>Original EfficientViT-SAM-L0</p></div>
+      <div class="media">
+        <p class="placeholder" id="released-placeholder">Mask appears here.</p>
+        <canvas id="released-mask" role="img" aria-label="Released L0 prediction. Pink shows its mask." hidden></canvas>
+      </div>
+      <dl class="run-stats" id="released-stats" hidden>
+        <div id="released-iou-row"><dt>Target IoU</dt><dd id="released-iou"></dd></div>
+        <div><dt>CPU time</dt><dd id="released-time"></dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><h2>Trained L0</h2><p>Fine-tuned with SAM 3 masks</p></div>
+      <div class="media">
+        <p class="placeholder" id="trained-placeholder">Mask appears here.</p>
+        <canvas id="trained-mask" role="img" aria-label="Trained L0 prediction. Pink shows its mask." hidden></canvas>
+      </div>
+      <dl class="run-stats" id="trained-stats" hidden>
+        <div id="trained-iou-row"><dt>Target IoU</dt><dd id="trained-iou"></dd></div>
+        <div><dt>CPU time</dt><dd id="trained-time"></dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <p class="run-note" id="run-note" hidden></p>
+  <details id="saved" hidden>
+    <summary>View saved comparison</summary>
+    <p id="saved-caption"></p>
+    <img id="saved-image" alt="Saved comparison showing the prompt, human outline, and two model predictions" loading="lazy">
+  </details>
+</main>
+
+<script>
+const get = id => document.getElementById(id);
+const preview = get("input-image");
+const source = document.createElement("canvas");
+const saved = get("saved");
+const outputs = ["released", "trained"].map(name => ({
+  name, canvas: get(name + "-mask"), placeholder: get(name + "-placeholder")
+}));
+const sampleNames = {
+  "cod10k-test-gain": "Chameleon",
+  "cod10k-test-loss": "Katydid",
+  "nc4k-gain": "On a branch",
+  "nc4k-loss": "Among leaves"
+};
+let box = null;
+let drag = null;
+let busy = false;
+let loading = false;
+let revision = 0;
+let selectedButton = null;
+let referenceMask = null;
+source.width = 0;
+
+function setStatus(message, error = false) {
+  const status = get("status");
+  status.textContent = message;
+  status.classList.toggle("error", error);
+}
+
+function boxReady() {
+  return box && box[2] - box[0] >= 2 && box[3] - box[1] >= 2;
+}
+
+function showControls() {
+  get("reset").disabled = busy || loading || !box;
+  get("predict").disabled = busy || loading || !boxReady();
+}
+
+function clearMasks() {
+  get("run-note").hidden = true;
+  for (const {name, canvas, placeholder} of outputs) {
+    canvas.hidden = true;
+    placeholder.hidden = false;
+    get(name + "-stats").hidden = true;
+  }
+}
+
+function drawInput() {
+  preview.hidden = !source.width;
+  get("input-placeholder").hidden = Boolean(source.width);
+  if (source.width) {
+    const ctx = preview.getContext("2d");
+    ctx.drawImage(source, 0, 0);
+    if (box) {
+      ctx.lineWidth = Math.max(2, source.width / 275);
+      ctx.strokeStyle = "#ffe173";
+      ctx.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
+    }
+  }
+  showControls();
+}
+
+function selectImage(title, button, target = "") {
+  selectedButton?.setAttribute("aria-pressed", "false");
+  selectedButton = button;
+  selectedButton?.setAttribute("aria-pressed", "true");
+  get("image-title").textContent = title;
+  get("target-note").textContent = target;
+  get("target-note").hidden = !target;
+  saved.open = false;
+  saved.hidden = true;
+  referenceMask = null;
+  loading = true;
+  source.width = 0;
+  box = drag = null;
+  clearMasks();
+  setStatus("Loading image…");
+  drawInput();
+  return ++revision;
+}
+
+async function loadImage(blob, initialBox, current) {
+  const image = await createImageBitmap(blob);
+  try {
+    if (current !== revision) return;
+    const scale = Math.min(1, 1440 / Math.max(image.width, image.height));
+    source.width = preview.width = Math.max(1, Math.round(image.width * scale));
+    source.height = preview.height = Math.max(1, Math.round(image.height * scale));
+    source.getContext("2d").drawImage(image, 0, 0, source.width, source.height);
+    box = initialBox?.map((coord, i) => coord * (i % 2 ? source.height / image.height : source.width / image.width)) ?? null;
+    loading = false;
+    setStatus(boxReady() ? "Sample box ready." : "Drag a box around an object.");
+    drawInput();
+  } finally {
+    image.close();
+  }
+}
+
+function imageError(current) {
+  if (current !== revision) return;
+  loading = false;
+  setStatus("Could not load that image. Try another.", true);
+  drawInput();
+}
+
+function exampleURL(path) {
+  return "/examples/" + path.split("/").map(encodeURIComponent).join("/");
+}
+
+async function loadReference(path, width, height) {
+  if (!path) return null;
+  try {
+    const response = await fetch(exampleURL(path));
+    if (!response.ok) return null;
+    const image = await createImageBitmap(await response.blob());
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, 0, 0, width, height);
+      return ctx.getImageData(0, 0, width, height).data;
+    } finally {
+      image.close();
+    }
+  } catch {
+    return null;
+  }
+}
+function showSaved(item) {
+  const reference = item.reference?.startsWith("Human-500") ? "L0 trained on human masks" : "Released L0";
+  const mode = item.prompt.kind === "box" ? "box" : "one click";
+  const score = value => (value * 100).toFixed(1);
+  get("saved-caption").textContent = "Saved result using " + (mode === "box" ? "a box" : mode) +
+    ". Mask overlap out of 100: " + reference + " " + score(item.reference_iou) +
+    ", trained L0 " + score(item.student_iou) + ".";
+  get("saved-image").src = exampleURL(item.assets.comparison);
+  saved.hidden = false;
+}
+
+async function loadSample(item, name, button) {
+  get("upload").value = "";
+  const current = selectImage(name, button, item.target);
+  try {
+    const response = await fetch(exampleURL(item.assets.image));
+    if (!response.ok) throw new Error();
+    await loadImage(await response.blob(), item.prompt.xyxy, current);
+    if (current === revision) {
+      referenceMask = loadReference(item.assets.truth, source.width, source.height);
+      showSaved(item);
+    }
+  } catch {
+    imageError(current);
+  }
+}
+
+function showSamples(images, openFirst) {
+  get("samples").replaceChildren();
+  let initial = null;
+  for (const item of images) {
+    const name = item.title ?? sampleNames[item.key] ?? item.category?.replace(/^./, c => c.toUpperCase()) ?? "Image " + item.image_id;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sample";
+    button.setAttribute("aria-pressed", "false");
+    const thumbnail = document.createElement("img");
+    thumbnail.src = exampleURL(item.assets.image);
+    thumbnail.alt = "";
+    const label = document.createElement("span");
+    label.textContent = name;
+    button.append(thumbnail, label);
+    button.addEventListener("click", () => loadSample(item, name, button));
+    get("samples").append(button);
+    initial ??= [item, name, button];
+  }
+  if (openFirst && initial) loadSample(...initial);
+}
+
+async function loadSamples() {
+  try {
+    const response = await fetch("/examples");
+    if (!response.ok) throw new Error();
+    const {images} = await response.json();
+    const available = images.filter(item => item.assets?.image);
+    const starters = available.filter(item => item.group !== "failure");
+    const failures = available.filter(item => item.group === "failure");
+    const first = starters.findIndex(item => item.key === "cod10k-test-gain");
+    if (first > 0) starters.unshift(starters.splice(first, 1)[0]);
+    showSamples(starters, revision === 0);
+    if (!starters.length && revision === 0) setStatus("Upload an image to try the models.");
+    if (starters.length && failures.length) {
+      const startButton = get("sample-start");
+      const failureButton = get("sample-failures");
+      get("sample-filter").hidden = false;
+      startButton.addEventListener("click", () => {
+        if (startButton.getAttribute("aria-pressed") === "true") return;
+        startButton.setAttribute("aria-pressed", "true");
+        failureButton.setAttribute("aria-pressed", "false");
+        showSamples(starters, true);
+      });
+      failureButton.addEventListener("click", () => {
+        if (failureButton.getAttribute("aria-pressed") === "true") return;
+        startButton.setAttribute("aria-pressed", "false");
+        failureButton.setAttribute("aria-pressed", "true");
+        showSamples(failures, true);
+      });
+    }
+  } catch {
+    if (revision === 0) setStatus("The sample images are unavailable. You can still upload an image.");
+  }
+}
+
+get("upload-button").addEventListener("click", () => get("upload").click());
+get("upload").addEventListener("change", async event => {
+  const [file] = event.target.files;
+  if (!file) return;
+  event.target.value = "";
+  const current = selectImage("Uploaded image", null);
+  try { await loadImage(file, null, current); }
+  catch { imageError(current); }
+});
+
+function position(event) {
+  const bounds = preview.getBoundingClientRect();
+  return [
+    Math.max(0, Math.min(preview.width, (event.clientX - bounds.left) * preview.width / bounds.width)),
+    Math.max(0, Math.min(preview.height, (event.clientY - bounds.top) * preview.height / bounds.height))
+  ];
+}
+
+preview.addEventListener("pointerdown", event => {
+  if (!source.width || busy || event.button !== 0 || drag) return;
+  preview.setPointerCapture(event.pointerId);
+  drag = {id: event.pointerId, start: position(event)};
+  box = null;
+  clearMasks();
+  drawInput();
+});
+
+preview.addEventListener("pointermove", event => {
+  if (drag?.id !== event.pointerId) return;
+  const [x0, y0] = drag.start;
+  const [x1, y1] = position(event);
+  box = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
+  drawInput();
+});
+
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  preview.addEventListener(name, event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    if (name === "pointerup" && boxReady()) {
+      compare();
+    } else {
+      setStatus(boxReady() ? "Box ready." : "Drag a box around an object.");
+      showControls();
+    }
+  });
+}
+
+get("reset").addEventListener("click", () => {
+  box = drag = null;
+  clearMasks();
+  setStatus("Drag a box around an object.");
+  drawInput();
+});
+
+async function tint(encoded, reference) {
+  const response = await fetch("data:image/png;base64," + encoded);
+  const png = await createImageBitmap(await response.blob());
+  const layer = document.createElement("canvas");
+  layer.width = png.width;
+  layer.height = png.height;
+  const ctx = layer.getContext("2d");
+  ctx.drawImage(png, 0, 0);
+  png.close();
+  const pixels = ctx.getImageData(0, 0, layer.width, layer.height);
+  const data = pixels.data;
+  const hasReference = reference?.length === data.length;
+  let intersection = 0;
+  let union = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const predicted = data[i] > 127;
+    if (hasReference) {
+      const annotated = reference[i] > 127;
+      union += Number(predicted || annotated);
+      intersection += Number(predicted && annotated);
+    }
+    data[i+3] = predicted ? 155 : 0;
+    data[i] = 255;
+    data[i+1] = 75;
+    data[i+2] = 174;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return {layer, iou: hasReference ? (union ? intersection / union : 1) : null};
+}
+
+async function compare() {
+  if (busy || !boxReady()) return;
+  const current = revision;
+  const target = referenceMask;
+  busy = true;
+  clearMasks();
+  setStatus("Running both models on this laptop…");
+  showControls();
+  try {
+    const response = await fetch("/compare", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({image: source.toDataURL("image/png").split(",")[1], box})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    const reference = await target;
+    if (current !== revision) return;
+    const masks = await Promise.all(outputs.map(({name}) => tint(result[name], reference)));
+    if (current !== revision) return;
+    for (const [i, {name, canvas, placeholder}] of outputs.entries()) {
+      const {layer, iou} = masks[i];
+      canvas.width = source.width;
+      canvas.height = source.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(source, 0, 0);
+      ctx.drawImage(layer, 0, 0);
+      canvas.hidden = false;
+      placeholder.hidden = true;
+      const ms = result.timing_ms?.[name];
+      get(name + "-time").textContent = !Number.isFinite(ms) ? "—" :
+        ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s";
+      get(name + "-iou-row").hidden = iou === null;
+      get(name + "-iou").textContent = iou === null ? "" : (iou * 100).toFixed(1) + "%";
+      get(name + "-stats").hidden = false;
+    }
+    const note = get("run-note");
+    note.textContent = (masks[0].iou === null ? "" : "Target IoU measures overlap with the human outline. ") +
+      "CPU time includes image encoding and mask prediction.";
+    note.hidden = false;
+    setStatus("Both masks are ready. Pink shows the pixels each model selected.");
+  } catch (error) {
+    if (current === revision) setStatus(error.message || "Could not compare the models.", true);
+  } finally {
+    busy = false;
+    showControls();
+  }
+}
+
+get("predict").addEventListener("click", compare);
+loadSamples();
+</script>
+</body>
+</html>

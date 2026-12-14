@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved mask comparisons · TinyML</title>
+<style>
+:root { color-scheme: light; font: 16px system-ui, sans-serif; color: #241e21; background: #f7f5f3; }
+body { margin: 0; }
+main { max-width: 980px; margin: auto; padding: 25px 18px 36px; }
+h1 { margin: 0; letter-spacing: -.04em; line-height: 1.1; font-size: clamp(26px, 4vw, 38px); }
+h2 { font-size: 17px; margin: 20px 0 8px; }
+p { color: #655b61; margin: 8px 0; line-height: 1.4; }
+details { border: 1px solid #e2dcd8; border-radius: 10px; background: #fff; padding: 11px; margin-bottom: 8px; }
+summary { cursor: pointer; }
+summary:focus-visible { outline: 2px solid #822940; outline-offset: 3px; }
+summary span { color: #655b61; font-size: 14px; padding-left: 8px; }
+img { display: block; width: 100%; height: auto; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Saved mask comparisons</h1>
+<p>Released and camouflage-trained EfficientViT-SAM-L0 get the same photo and box. The percentage is the overlap with the human mask, measured by IoU.</p>
+<p>These selected examples show individual results. The poster reports the test-set averages.</p>
+<section><h2>Start here</h2>
+<details open>
+  <summary><strong>Leaf-shaped katydid</strong><span>Released 0.0% · Trained 86.6%</span></summary>
+  <p>Find the insect shaped like a green leaf.</p>
+  <img src="figures/camouflage-4027.jpg" alt="Leaf-shaped katydid, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Spider on bark</strong><span>Released 19.6% · Trained 80.6%</span></summary>
+  <p>Look for the thin spider legs against the bark.</p>
+  <img src="figures/camouflage-2727.jpg" alt="Spider on bark, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Mantis on moss</strong><span>Released 25.3% · Trained 87.8%</span></summary>
+  <p>The box surrounds the green mantis on the moss.</p>
+  <img src="figures/camouflage-2772.jpg" alt="Mantis on moss, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Grasshopper on dry leaves</strong><span>Released 5.1% · Trained 81.4%</span></summary>
+  <p>Look for the brown grasshopper against the dry leaves.</p>
+  <img src="figures/camouflage-2300.jpg" alt="Grasshopper on dry leaves, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Pickup truck</strong><span>Released 93.4% · Trained 92.1%</span></summary>
+  <p>An everyday-object example. The box marks the annotated truck.</p>
+  <img src="figures/everyday-truck.jpg" alt="Pickup truck, shown with the box, human outline, released mask and trained mask">
+</details>
+</section>
+<section><h2>Where it struggles</h2>
+<details>
+  <summary><strong>Reef fish</strong><span>Released 88.6% · Trained 64.1%</span></summary>
+  <p>The target is the long fish in the middle of the box.</p>
+  <img src="figures/partial-4045.jpg" alt="Reef fish, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Cat on a patterned blanket</strong><span>Released 78.7% · Trained 54.6%</span></summary>
+  <p>The target is the cat resting on the blanket.</p>
+  <img src="figures/partial-1516.jpg" alt="Cat on a patterned blanket, shown with the box, human outline, released mask and trained mask">
+</details>
+<details>
+  <summary><strong>Snowboard</strong><span>Released 85.5% · Trained 68.6%</span></summary>
+  <p>The reference outline marks the board under the rider&#x27;s feet.</p>
+  <img src="figures/partial-coco-97278.jpg" alt="Snowboard, shown with the box, human outline, released mask and trained mask">
+</details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+device,model,precision,parameters,batch,distinct_images,trials,setup_median_ms,prompt_median_ms,total_median_ms,total_p95_ms,peak_gpu_gib
+H100,released-l0,float32,34792784,1,60,120,7.6993,2.4982,10.2215,11.7941,0.3014
+H100,distilled-l0-seed-1,float32,34792784,1,60,120,7.9188,2.5408,10.3975,12.072,0.3014
+H100,released-l1,float32,47650128,1,60,120,8.5263,2.3482,10.896,12.4429,0.34982
+H100,released-l2,float32,61328592,1,60,120,9.7752,2.3317,12.1557,14.0653,0.40059
+H100,sam3-teacher,"float32 weights, bfloat16 autocast",860055224,1,60,120,23.3928,3.42,26.8235,27.8681,3.98315
+Core i9-11980HK (4 threads),released-l0,float32,34792784,1,60,240,332.0224,41.2916,374.143,419.903,
+Core i9-11980HK (4 threads),distilled-l0-seed-1,float32,34792784,1,60,240,330.0423,40.404,372.4927,421.1034,

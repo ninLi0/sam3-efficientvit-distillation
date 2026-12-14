@@ -1,0 +1,3 @@
+run,trainable_params,steps,batch,training_seconds,mean_step_ms,peak_allocated_gib,cod10k_top_pct,nc4k_top_pct
+timing-human500+sam3-s1,34792784,2000,16,242.470422,121.235211,7.576025,78.101851,82.145883
+abl-2pct-s1,693124,2000,16,113.295828,56.647915,1.102150,74.315007,80.385394
