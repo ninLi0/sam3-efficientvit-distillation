@@ -1,0 +1,15 @@
+\begin{table}[H]\centering
+\caption{Tight-box accuracy (Table~\ref{tab:heldout}), H100 latency and peak allocated memory at batch size one. Distilled L0 uses the three-seed mean for IoU and seed~1 for timing, before weight averaging.}
+\label{tab:inference}
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{Mean IoU (\%)} & \multicolumn{2}{c}{Latency (ms)} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & Params (M) & COD10K & NC4K & Median & p95 & Peak (GiB) \\\midrule
+Pretrained L0 & 34.8 & 72.43 & 78.91 & 10.22 & 11.79 & 0.30 \\
+\textbf{Distilled L0} & \textbf{34.8} & \textbf{77.93} & \textbf{82.16} & \textbf{10.40} & \textbf{12.07} & \textbf{0.30} \\
+Pretrained L1 & 47.7 & 73.41 & 79.42 & 10.90 & 12.44 & 0.35 \\
+Pretrained L2 & 61.3 & 74.29 & 79.62 & 12.16 & 14.07 & 0.40 \\
+SAM 3 & 860.1 & 81.38 & 85.45 & 26.82 & 27.87 & 3.98 \\
+\bottomrule\end{tabular}
+\end{table}

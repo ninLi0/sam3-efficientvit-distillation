@@ -1,0 +1,18 @@
+\begin{table}[H]\centering
+\caption{Mean IoU (\%) after weight averaging over seeds 1--3. Pass counts seeds within one point of pretrained L0 on both COCO prompts. Hard and Mixed refer to Table~\ref{tab:boundary-pairs}. Differences use unrounded scores.}
+\label{tab:blend}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& \multicolumn{2}{c}{Tight boxes} & \multicolumn{2}{c}{COCO (4,600 images)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & COD10K & NC4K & Box & 1 click & Pass \\\midrule
+Released L0 & 72.43 & 78.91 & 78.45 & 55.26 & --- \\
+\midrule
+Human-500 & 78.27 & 83.25 & 76.93 & 54.64 & 0/3 \\
+Human-500 + self & 77.85 & 82.86 & 76.91 & 54.33 & 0/3 \\
+\textbf{Human-500 + SAM 3} & \textbf{78.02} & \textbf{82.86} & \textbf{77.66} & \textbf{54.78} & \textbf{3/3} \\
+\midrule
+H100 Hard & 78.06 & 82.94 & 77.43 & 54.74 & 1/3 \\
+H100 Mixed & 77.87 & 82.77 & 77.68 & 54.89 & 3/3 \\
+\bottomrule\end{tabular}
+\end{table}

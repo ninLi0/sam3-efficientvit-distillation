@@ -1,14 +1,14 @@
 # Datasets and checkpoints
 
-Downloaded datasets, model weights and teacher outputs stay local. The [frozen splits](../splits/) identify the
+The source checkout excludes datasets, weights and teacher outputs. The [frozen splits](../splits/) identify the
 images used in each experiment. The [box prompts](../distill/boxes/) are
 stored separately.
 
 | Task | Setup |
 |---|---|
-| Recompute the main scores | Use the [recorded measurements](../results/) with the [CPU runner](../distill/experiment.md). No dataset downloads are needed. |
-| Predict masks on test images | Follow the [CPU inference guide](../distill/experiment.md#run-fresh-predictions-on-cpu) for COD10K and NC4K. |
-| Train and evaluate | Follow the [ORCD guide](../orcd/README.md) for COD10K, NC4K and COCO. [Generating teacher labels](../analysis/pilot/README.md#generate-teacher-labels) requires access to SAM 3 weights. |
+| Recompute the main scores | Use the [recorded measurements](../results/) with the [saved-score instructions](../distill/experiment.md#recompute-the-comparison-from-saved-scores). No dataset downloads are needed. |
+| Predict masks on test images | Run the [CPU experiment](../README.md#run-the-cpu-experiment) on 16 images from COD10K and NC4K. |
+| Train and evaluate | Use [a Linux GPU](../distill/README.md#setup-without-orcd) or [ORCD](../orcd/README.md) for COD10K, NC4K and COCO. [Generating teacher labels](../analysis/pilot/README.md#generate-teacher-labels) requires access to SAM 3 weights. |
 
 ## Data sources
 

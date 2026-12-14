@@ -1,29 +1,30 @@
 # Train and evaluate EfficientViT-SAM-L0
 
-[Reported results](../RESULTS.md) · [Recompute saved scores on CPU](experiment.md) · [ORCD setup](../orcd/README.md)
+[Reported results](../RESULTS.md) · [CPU experiment](experiment.md) · [ORCD setup](../orcd/README.md)
 
 ## Run the main experiment
 
-From the repository root, preview every command without downloading data,
-launching a job or writing files. The preview needs only Python.
+Both commands below run the same [study](train_study.py). Choose one based
+on where you have GPU access. Run it from the folder containing `distill/`.
 
-```bash
-python3 distill/train_study.py --dry-run
-```
-
-For fresh training, follow the [ORCD guide](../orcd/README.md) through the
-GPU check. This sets up the pinned environment, vendor repositories,
-released weights, datasets and training cache. Building the cache from
-scratch requires access to the [SAM 3 checkpoint](../analysis/pilot/README.md#generate-teacher-labels).
-Wait for label generation to finish before building the cache.
-
-On the ORCD login node, submit the main comparison with one command.
+**MIT ORCD.** Follow the [ORCD setup](../orcd/README.md) through the GPU check.
+Once the training cache is ready, submit a job for one H100.
 
 ```bash
 sbatch orcd/train.sbatch
 ```
 
-The job requests one H100. The [study runner](train_study.py) handles the following steps.
+**Other Linux GPU machines.** Complete the [setup without ORCD](#setup-without-orcd),
+then run the study directly.
+
+```bash
+.venv/bin/python distill/train_study.py
+```
+
+To see the commands without running them, use
+`python3 distill/train_study.py --dry-run`. This preview needs only Python.
+
+### What the study runs
 
 1. [Train a separate L0](train.py) on the 500 human masks using seed 100. Use its single
    mask prediction for each of the other 2,238 images to create self-labels.
@@ -33,15 +34,47 @@ The job requests one H100. The [study runner](train_study.py) handles the follow
    and [COCO val2017](coco_eval.py). Compute [paired 95% intervals](compare.py)
    for the camouflage comparisons.
 
-The Slurm log under `runs/slurm/` prints a new `runs/main-…/` directory.
-Each attempt starts fresh. Inside it, `commands.json` records the plan,
-`scores.csv` lists test results by run, and `compare-*.json` contains the
-paired comparisons. The `eval/` and `coco/` folders hold the underlying
-measurements. The generator and its labels are excluded from the score table.
+The runner prints a new `runs/main-…/` directory. On ORCD, find that path in
+the Slurm log under `runs/slurm/`. In each run, `commands.json` records the
+plan, `scores.csv` lists test results by model and `compare-*.json` contains the
+paired comparisons. The `eval/` and `coco/` folders hold individual measurements.
+The generator supplies training labels and is excluded from the score table.
 
-On an allocated GPU with the same setup, the equivalent command is
-`.venv/bin/python distill/train_study.py`. Use `--seeds 1 --skip-coco`
-for a smaller comparison. A one-seed check does not reproduce a three-seed mean.
+For a smaller check, append `--seeds 1 --skip-coco` to either command. This
+runs one seed on the camouflage datasets. The reported means use three seeds.
+
+## Setup without ORCD
+
+Use a Linux machine with Git, [uv](https://docs.astral.sh/uv/), a CUDA GPU
+with bfloat16 support, and enough memory for SAM 3 label generation and L0
+training. Request access to [SAM 3](https://huggingface.co/facebook/sam3)
+before downloading its weights. The COCO evaluator looks for `torchrun` in
+the project's `.venv/bin/` directory.
+
+From a fresh checkout, install the project dependencies and verify that
+PyTorch can use the GPU.
+
+```bash
+uv venv --python 3.13
+uv pip install --python .venv/bin/python torch==2.15.0 torchvision==0.29.2
+uv pip install --python .venv/bin/python -r setup/requirements.txt
+.venv/bin/python -c 'import torch; assert torch.cuda.is_available() and torch.cuda.is_bf16_supported()'
+```
+
+Download the required inputs, generate the teacher labels and build the
+training cache once. Let each step finish before continuing.
+
+```bash
+.venv/bin/python setup/setup_vendor.py
+.venv/bin/hf auth login
+.venv/bin/python setup/download_checkpoints.py --only l0,sam3
+.venv/bin/python setup/download_data.py --only cod10k,cod10k-test,nc4k,coco
+.venv/bin/python distill/make_teacher_labels.py
+PYTHONPATH=distill .venv/bin/python -c 'import data; data.load_cache()'
+```
+
+The cache is saved at `data/cache/cod10k-train-512.pt`. You can now
+[run the main experiment](#run-the-main-experiment) without Slurm.
 
 ## Other experiments
 

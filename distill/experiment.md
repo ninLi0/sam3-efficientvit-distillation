@@ -1,20 +1,80 @@
-# Reproduce the tight-box experiment
+# Run the CPU experiment
+
+To train new models and evaluate them on all three datasets, follow the
+[training and evaluation guide](README.md#run-the-main-experiment).
 
 Each image has a human mask and a fixed bounding box around it. Each model
 predicts three masks from that box. We score the one with the highest predicted
 IoU against the human mask. IoU is the area of overlap divided by the area
 covered by either mask.
 
-## Recompute the main comparison
+## Run the three models on 16 test images
 
-From the repository root with [uv](https://docs.astral.sh/uv/) installed, run
+Download and extract the repository ZIP or clone the repository. Open the folder
+containing `run_experiment.py`. Install [uv](https://docs.astral.sh/uv/) and run
 
 ```bash
 uv run --script run_experiment.py
 ```
 
-This command sets up NumPy in an isolated environment. With Python 3.10+
-and NumPy already installed, use `python run_experiment.py` instead.
+The script downloads three [ONNX models](https://github.com/ninLi0/sam3-efficientvit-distillation/releases/tag/cpu-v1)
+and 16 image and mask pairs from a [fixed dataset mirror](https://huggingface.co/datasets/cod-tdq/cod/tree/c4e97371fa835cd0a778ba67c071f24ca5deaf11/Dataset/TestDataset).
+It checks each file against the [SHA-256 hashes](cpu-inputs.json) and caches
+it in `data/cpu-v1/`. If a download fails, rerun the same command. Valid
+files are reused. Predictions are always computed from scratch.
+
+The models are pretrained L0 and two L0 students from training seed 1. The students use the same 500 human masks and differ in the source
+of their additional 2,238 masks. The model labeled **L0 + SAM 3 labels** is
+the student trained with binary masks. The SAM 3 teacher is absent at inference.
+
+The sample uses the same rule as the PyTorch CPU experiment. For each dataset,
+sort the test IDs, then use NumPy's `default_rng(20261128)` to choose eight
+without replacement. The [preprocessing code](cpu_inputs.py) resizes each photo
+and scales its [fixed box](boxes/) to the prompt encoder's coordinate system.
+Only the image, box and dimensions go to each model. The model ranks three
+masks by predicted quality and returns the top mask at the original resolution.
+
+Each run checks the inputs and model hashes, makes 48 predictions on CPU
+and writes per-image IoUs to two CSVs plus means and differences to
+`summary.json` in a fresh folder under `runs/`. No saved predictions are
+needed. With only eight images per dataset, the differences are illustrative.
+Use the full experiment to estimate the effect of the label source.
+
+### Expected output for this sample
+
+| Mean IoU (%) | Pretrained L0 | L0 + self-labels | L0 + SAM 3 labels |
+|---|---:|---:|---:|
+| COD10K (8 images) | 83.14 | 86.30 | 90.18 |
+| NC4K (8 images) | 80.89 | 81.35 | 84.51 |
+
+These scores are a check on the CPU setup. Small numerical differences across
+platforms can change a few mask pixels.
+
+### Export your own models from a completed study
+
+From the source repository, use the same Python environment as for training.
+Set `STUDY` to the completed main run's directory and run
+
+```bash
+.venv/bin/python setup/export_cpu.py --runs "$STUDY"
+```
+
+This creates `data/cpu-study/` from the released weights, trained students
+and original test data. The [export script](../setup/export_cpu.py) refuses
+to overwrite an existing directory. To evaluate those models and preprocessed
+inputs offline, run `uv run --script run_experiment.py --bundle data/cpu-study`
+after installing the dependencies.
+
+## Recompute the comparison from saved scores
+
+From the source repository, run
+
+```bash
+uv run --script run_experiment.py --recorded
+```
+
+With Python 3.10+ and NumPy already installed, use
+`python run_experiment.py --recorded` instead.
 Neither path needs a GPU, ORCD, model weights or a dataset download.
 
 The inputs are [per-image IoU scores](../results/main/box-iou.csv) from the H100
@@ -78,7 +138,7 @@ The default location for the student is
 `runs/human500-s1/model.pt` and `runs/human500+self-s1/model.pt`.
 Use `--runs PATH` or `--data PATH` to point to a different parent directory.
 Use the regular Python command in this environment because the isolated
-analysis command installs NumPy alone.
+CPU command does not install PyTorch.
 
 By default each live run samples eight images per dataset without replacement
 using the same fixed seed. This small sample checks the pipeline. Use

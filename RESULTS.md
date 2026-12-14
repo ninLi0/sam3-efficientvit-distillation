@@ -5,7 +5,7 @@ another L0’s masks.** It gained 2.00 mean IoU points on COD10K and 2.11 on NC4
 Compared with the released L0, it lost 4.42 points on COCO boxes and 2.89 on
 COCO clicks. Both drops exceeded our one-point limit.
 
-[Final poster](poster/poster.pdf) · [Demo](demo/segmentation-demo.mp4) · [Browse measurements](results/) · [Reproduce the comparison](distill/experiment.md)
+[Final report](report/mit-65940-final-report.pdf) · [Final poster](poster/poster.pdf) · [Demo](demo/segmentation-demo.mp4) · [Browse measurements](results/) · [Train and evaluate](distill/README.md#run-the-main-experiment)
 
 ## Test accuracy
 
@@ -38,7 +38,7 @@ Differences use unrounded scores. We averaged each image’s scores across
 seeds and resampled matched images 10,000 times. The intervals describe
 uncertainty across test images. The seed columns show variation across runs.
 
-Run `uv run --script run_experiment.py` from the repository root to recompute
+Run `uv run --script run_experiment.py --recorded` from the repository root to recompute
 these means and intervals from the [per-image scores](results/main/box-iou.csv).
 
 ## Training

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "sample_seed": 20261128,
+  "training_seed": 1,
+  "models": {
+    "released": {
+      "file": "released.onnx",
+      "sha256": "fdce84645f3ebbe44e53b4c6b1bf43a52b8f838a56791db5f652b4a77af13866",
+      "checkpoint_sha256": "c4f994b01a16d48bcf2fbbb089448cfbf58fae5811edfa8113c953b8b8cc64b8"
+    },
+    "self": {
+      "file": "self.onnx",
+      "sha256": "04bcc90a5990c341782934fbe2bebfe01cf2b08f99a1fd765ca23a3c65c86abb",
+      "checkpoint_sha256": "f0b2d302cac451df288dc0495c9564292f74574b696238035a1b0b63978eccc1"
+    },
+    "sam3": {
+      "file": "sam3.onnx",
+      "sha256": "a9994be6c53ba757e1678340826188869d55e8e4d0a527eb94f71893c1ec000d",
+      "checkpoint_sha256": "278984d66aea5d39245a45503b9345e8bba5db733fc5d27492c57ecbffac1738"
+    }
+  },
+  "images": [
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-1-Aquatic-13-Pipefish-529",
+      "photo_sha256": "5aaa9ebc507dc6848cfd5443caf5a037f0f122b804de322397a29dc19e8e04a4",
+      "mask_sha256": "7cd2b329a375123aeffc9cdb9f82782af88b0fd16df2b58d54c4634a723e933b"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-2-Terrestrial-38-Lizard-2126",
+      "photo_sha256": "f06842f352a372281e702b84bf1672243a5177064be11492c417077ec8b5ca69",
+      "mask_sha256": "98b9a2e780c693483ab47e761c02c8278e846d6cb3b52dc958fd4761ba1662c0"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-3-Flying-55-Butterfly-3434",
+      "photo_sha256": "ec51b1fd5c017fad3eb8ac8c24cb55f26c3a65c8e555bd3e6d7d44107b7ca692",
+      "mask_sha256": "3bdb520f822f7c5770bb90176eaead0357997d991ee5289a133daa6bf0c22722"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-3-Flying-56-Cicada-3453",
+      "photo_sha256": "452773daee0b1a2f6c39eea433a9cc19483bd0614b89011658f35bbb4d674199",
+      "mask_sha256": "258dd9e76ecefef1c19366866c03f0d09a1ebb64a5db778ff443984e98effb65"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-3-Flying-59-Grasshopper-3630",
+      "photo_sha256": "2073abdc3907c7b41bd915ff57ebacefb7f0cb26c597d90a7dcbaf10e5175b29",
+      "mask_sha256": "bb1e711e7345a9205a52eb08f05e61f9472d60eeb61bdf893968a3d497e5593f"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-3-Flying-65-Owl-4555",
+      "photo_sha256": "8ac5c9b78e57b675f0a0cd1f94979604bdf362d1f25d6490dfc5a9c7514c88fc",
+      "mask_sha256": "0239f661762b9be0dd5a9d76cc2ad5dca48e1cde8cb43fc4e2700b7cb66a518f"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-4-Amphibian-68-Toad-4821",
+      "photo_sha256": "8a8b62d6fefcd673c9fa992845e8b89f255558972ab4a2eb6eb70f4a3cc4c93e",
+      "mask_sha256": "724179c3d038226b498de325e3ea1aae5e82e7b1528d5cc7da9ae262d27c30ae"
+    },
+    {
+      "dataset": "cod10k-test",
+      "image_id": "COD10K-CAM-4-Amphibian-68-Toad-4910",
+      "photo_sha256": "362ae121480404494399ce044b055e2bb30123bce6dfeab215253e663a834619",
+      "mask_sha256": "05be8519e2cde4229bd733b236ddf221768673e60589381749114453a8181a78"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "1136",
+      "photo_sha256": "99a34b6e8ec9957ccdd1206839d46ff89084abaf88fc036bee012fd1bdcc9955",
+      "mask_sha256": "eb226cc4e8cedf602aa81c2bc92239664be54dfcf4bcf45247cba407a9555c85"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "3176",
+      "photo_sha256": "50ad36c9e654e3b79d4b50ba36e6bc640ac09ea3a540b043d3c27c4302d96785",
+      "mask_sha256": "43bc44adc0a576d2dac1e093e5861da3765b73e394fb28a71f671f3ab7921b64"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "4470",
+      "photo_sha256": "9586382674d1aebfa3fac8e2ff43f038504f924fd428e51b5913dc579e790080",
+      "mask_sha256": "a2350cf7ef9ff380c528e45f8f15ce8d9f7a2c8c06f3ffcebcd4fe177638c059"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "4494",
+      "photo_sha256": "523290c772ea05eb813d5b0e45fff603a466d73f6e4261995609eafcf02de987",
+      "mask_sha256": "542431c831df92d04bf349d73c99ef5a5433ddb603db017b483bc8ad8bd009b0"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "4710",
+      "photo_sha256": "591ff1ff37013405bb61dd8724e7b0fd2f16575ddc06ef166f2308f918ace5d9",
+      "mask_sha256": "78fcb2da1c165b28159f5e2e370ea27b972faf508f0709c1fb43db5da4b3f82f"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "5759",
+      "photo_sha256": "2476ed712e60abaeaba857f1708cc844218aea2f5dd9e9f76dadcb9e641cc4de",
+      "mask_sha256": "783a6ae43f3abe1c41c561a9f4ee86c775101c16350ebfff9a30debf53ec6c4c"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "722",
+      "photo_sha256": "3e1880d8e0bc27306fc541bd834c4173cdf1b9d162073945715d85122829e48f",
+      "mask_sha256": "96bc2a8d4fcd0884c5c676a9bd3d390ed0a0ac668f82314fcceac8d35d95855a"
+    },
+    {
+      "dataset": "nc4k",
+      "image_id": "821",
+      "photo_sha256": "49f630e0a64894e0074a93f5286f029ec0c66cf9a748469eb894e35dad8e36ab",
+      "mask_sha256": "b0e735a7d6b3c1a2ed7e6a0a1969ea68927fc13296367d7c06faee4c1741dac7"
+    }
+  ]
+}

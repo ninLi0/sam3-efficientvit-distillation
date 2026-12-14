@@ -1,12 +1,11 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.24,<3"]
+# dependencies = ["numpy>=1.24,<3", "onnxruntime>=1.18,<2", "pillow>=10,<14"]
 # ///
-"""Reproduce the tight-box comparison or run fresh CPU inference. See README.md."""
+"""Run a small CPU experiment with three L0 models. Use --recorded for saved scores."""
 
 import argparse
 import csv
-import hashlib
 import json
 import sys
 import tempfile
@@ -14,19 +13,13 @@ from pathlib import Path
 
 import numpy as np
 
+from distill.cpu_inputs import fingerprint
+
 ROOT = Path(__file__).resolve().parent
 SCORES = ROOT / "results/main/box-iou.csv"
 EXPECTED = {"cod10k-test": 2026, "nc4k": 4121}
 ARMS = {"human": "human500", "self": "human500+self", "sam3": "human500+sam3"}
 BOOTSTRAPS, SEED = 10_000, 20261128
-
-
-def fingerprint(path):
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
 
 
 def test_ids(name):
@@ -79,7 +72,7 @@ def cpu_scores(args, metadata):
             weights[arm] = args.runs / f"{tag}-s1" / "model.pt"
     for path in weights.values():
         if not path.is_file():
-            raise FileNotFoundError(f"Missing checkpoint {path}. See the CPU setup in README.md.")
+            raise FileNotFoundError(f"Missing checkpoint {path}. See distill/experiment.md.")
     metadata["checkpoint_sha256"] = {k: fingerprint(p) for k, p in weights.items()}
     if len(set(metadata["checkpoint_sha256"].values())) != len(weights):
         raise ValueError("Two model roles use the same checkpoint")
@@ -110,7 +103,87 @@ def cpu_scores(args, metadata):
         yield name, ids, scores
 
 
-def summarize(arms):
+def portable_scores(folder, metadata):
+    """Run three exported L0 models on identical, preprocessed test inputs."""
+    import onnxruntime as ort
+
+    automatic = folder is None
+    if automatic:
+        from distill import cpu_inputs
+        folder = ROOT / "data/cpu-v1"
+        manifest_path = ROOT / "distill/cpu-inputs.json"
+    else:
+        manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if (manifest["version"], manifest["sample_seed"], manifest["training_seed"]) != (1, SEED, 1):
+        raise ValueError("Unexpected CPU package version or seed")
+
+    def checked(record, expected):
+        path = folder / expected
+        if record["file"] != expected or fingerprint(path) != record["sha256"]:
+            raise ValueError(f"Wrong or damaged CPU input: {expected}")
+        return path
+
+    models = manifest["models"]
+    roles = ("released", "self", "sam3")
+    if set(models) != set(roles) or len({m["sha256"] for m in models.values()}) != len(roles):
+        raise ValueError("Expected three distinct L0 models")
+    samples = manifest["images"]
+    expected = [(name, key) for name in EXPECTED
+                for key in sorted(np.random.default_rng(SEED).choice(test_ids(name), 8, replace=False).tolist())]
+    if [(s["dataset"], s["image_id"]) for s in samples] != expected:
+        raise ValueError("CPU sample does not match the fixed test IDs")
+    if automatic:
+        print("Checking 16 test photos and masks from Hugging Face. Missing files will download.", flush=True)
+        files = cpu_inputs.sample_files(folder, samples)
+        boxes = {}
+        for name in EXPECTED:
+            source = ROOT / f"distill/boxes/boxes-{name}.json"
+            for row in json.loads(source.read_text())["images"]:
+                boxes[name, row["id"]] = row["boxes"]["0.0"][0]
+
+    inputs = []
+    for i, sample in enumerate(samples):
+        if automatic:
+            inputs.append(cpu_inputs.preprocess(*files[i], boxes[expected[i]]))
+            continue
+        path = checked(sample, f"{sample['dataset']}-{i:02d}.npz")
+        with np.load(path, allow_pickle=False) as data:
+            feed = {key: data[key] for key in ("image", "box", "size")}
+            target = data["target"]
+        if (target.dtype != np.bool_ or target.shape != tuple(feed["size"][2:])
+                or not target.any() or not np.isfinite(feed["image"]).all()):
+            raise ValueError(f"Invalid input or mask in {path.name}")
+        inputs.append((feed, target))
+
+    metadata.update(onnxruntime=ort.__version__, training_seed=1,
+                    package_sha256=fingerprint(manifest_path),
+                    checkpoint_sha256={k: models[k]["checkpoint_sha256"] for k in roles})
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 4
+    scores = {name: {role: [] for role in roles} for name in EXPECTED}
+    for role in roles:
+        if automatic:
+            print(f"Checking {role}.onnx (download from GitHub if needed, 133 MiB)...", flush=True)
+            path = cpu_inputs.fetch(f"{cpu_inputs.MODELS}/{role}.onnx", folder / f"{role}.onnx",
+                                    models[role]["sha256"])
+        else:
+            path = checked(models[role], role + ".onnx")
+        session = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+        label = {"released": "pretrained L0", "self": "L0 with self-labels", "sam3": "L0 with SAM 3 labels"}[role]
+        print(f"Running {label} on {len(inputs)} images...", flush=True)
+        for (name, key), (feed, target) in zip(expected, inputs):
+            pred = session.run(["mask"], feed)[0]
+            if pred.dtype != np.bool_ or pred.shape != target.shape:
+                raise ValueError(f"Invalid mask for {role} on {key}")
+            scores[name][role].append((pred & target).sum() / (pred | target).sum())
+        del session
+    for name in EXPECTED:
+        ids = [key for dataset, key in expected if dataset == name]
+        yield name, ids, {k: np.array(v)[:, None] for k, v in scores[name].items()}
+
+
+def summarize(arms, resample=True):
     """Average over seeds first. Resample matched images in small batches."""
     means = {k: a.mean(axis=1) * 100 for k, a in arms.items()}
     n = len(means["released"])
@@ -119,8 +192,11 @@ def summarize(arms):
                                 if k != "released"}, "sam3_minus_control": {}}
     if "sam3" not in means:
         return out
-    rng = np.random.default_rng(SEED)
     diffs = {k: means["sam3"] - v for k, v in means.items() if k != "sam3"}
+    if not resample:
+        out["sam3_minus_control"] = {k: {"points": float(v.mean())} for k, v in diffs.items()}
+        return out
+    rng = np.random.default_rng(SEED)
     draws = {k: np.empty(BOOTSTRAPS) for k in diffs}
     for start in range(0, BOOTSTRAPS, 100):
         ix = rng.integers(0, n, (100, n), dtype=np.int32)
@@ -134,7 +210,10 @@ def summarize(arms):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="Run CPU inference on test images")
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument("--live", action="store_true", help="Use PyTorch with original test images and weights")
+    mode_group.add_argument("--recorded", action="store_true", help="Recompute statistics from saved per-image scores")
+    mode_group.add_argument("--bundle", type=Path, help="Use locally exported models and test inputs instead of downloading")
     models = parser.add_mutually_exclusive_group()
     models.add_argument("--controls", action="store_true", help="Also load Human-500 and self-trained L0")
     models.add_argument("--released-only", action="store_true", help="Only run the public L0 checkpoint")
@@ -152,6 +231,15 @@ def main():
         parser.error("--released-only does not use --runs")
     if args.limit is not None and not 2 <= args.limit <= min(EXPECTED.values()):
         parser.error("--limit must be between 2 and 2026")
+    portable = not (args.recorded or args.live)
+    if args.recorded and not SCORES.is_file():
+        parser.error("Saved scores are only in the source repository. Run --recorded from that checkout.")
+    if args.live and not (ROOT / "distill/box_inference.py").is_file():
+        parser.error("The PyTorch pipeline requires the full source repository. See the CPU guide.")
+    if portable:
+        manifest = args.bundle / "manifest.json" if args.bundle else ROOT / "distill/cpu-inputs.json"
+        if not manifest.is_file():
+            parser.error(f"CPU inputs are missing. Expected {manifest}. See the CPU guide in README.md.")
     args.limit = args.limit or 8
     args.runs = args.runs or ROOT / "runs"
     args.data = args.data or ROOT / "data"
@@ -163,29 +251,42 @@ def main():
         (ROOT / "runs").mkdir(exist_ok=True)
         args.out = Path(tempfile.mkdtemp(prefix="experiment-", dir=ROOT / "runs"))
 
-    mode = "CPU inference, seed 1" if args.live else "Recorded exact-box IoUs, seeds 1-3"
-    if args.released_only:
-        mode = "CPU inference, released L0 only"
-    print(mode, flush=True)
-    results = {"mode": mode, "resamples": 0 if args.released_only else BOOTSTRAPS, "random_seed": SEED, "datasets": {}}
-    if args.live:
-        results["scope"] = "full" if args.full else "sample"
+    if portable:
+        mode = "Fresh CPU inference on 8 images per dataset, seed 1. This small sample differs from the full study."
+    elif args.recorded:
+        mode = "Saved exact-box scores, seeds 1-3. No models are run."
     else:
+        mode = "PyTorch CPU inference, released L0 only" if args.released_only else "PyTorch CPU inference, seed 1"
+    print(mode, flush=True)
+    resample = not (portable or args.released_only)
+    results = {"mode": mode, "resamples": BOOTSTRAPS if resample else 0, "random_seed": SEED, "datasets": {}}
+    if args.recorded:
         results["scores_sha256"] = fingerprint(SCORES)
-    source = cpu_scores(args, results) if args.live else read_scores()
+        source = read_scores()
+    elif args.live:
+        results["scope"] = "full" if args.full else "sample"
+        source = cpu_scores(args, results)
+    else:
+        results["scope"] = "sample"
+        source = portable_scores(args.bundle, results)
     for name, ids, arms in source:
-        record = summarize(arms)
+        record = summarize(arms, resample=resample)
         results["datasets"][name] = record
-        if args.live:
+        if not args.recorded:
             with (args.out / f"{name}.csv").open("x", newline="") as f:
                 writer = csv.writer(f)
                 writer.writerow(["image_id", *arms])
                 writer.writerows(zip(ids, *(a[:, 0] for a in arms.values())))
         print(f"\n{name} ({len(ids)} images)  mean IoU (%)")
-        print("  ".join(f"{k} {value:.2f}" for k, value in record["mean_iou_pct"].items()))
+        labels = {"released": "Pretrained L0", "self": "L0 + self-labels", "sam3": "L0 + SAM 3 labels",
+                  "human": "Human-500"}
+        print("  ".join(f"{labels[k]} {value:.2f}" for k, value in record["mean_iou_pct"].items()))
         for k, change in record["sam3_minus_control"].items():
-            lo, hi = change["ci95"]
-            print(f"  SAM 3 labels vs {k}: {change['points']:+.2f} pts  (95% CI {lo:.2f}, {hi:.2f})")
+            line = f"  L0 + SAM 3 labels vs {labels[k]}: {change['points']:+.2f} pts"
+            if "ci95" in change:
+                lo, hi = change["ci95"]
+                line += f"  (95% CI {lo:.2f}, {hi:.2f})"
+            print(line)
     dest = args.out / "summary.json"
     dest.write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
     print(f"\nSaved {dest}")

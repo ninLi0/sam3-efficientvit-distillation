@@ -1,6 +1,6 @@
 # Recorded measurements
 
-[Read the findings](../RESULTS.md) · [Recompute the main comparison](../distill/experiment.md) · [Train new models](../distill/README.md)
+[Read the findings](../RESULTS.md) · [Recompute the main comparison](../distill/experiment.md#recompute-the-comparison-from-saved-scores) · [Train new models](../distill/README.md)
 
 | Folder | Contents |
 |---|---|
