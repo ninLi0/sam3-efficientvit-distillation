@@ -76,6 +76,12 @@ box, from preprocessing to the returned mask. We used 60 images, 120 trials
 per model on H100 and 240 on four CPU threads. L0 ran in FP32 and SAM 3
 used BF16 autocast. Timing excludes file reads and model loading.
 
+Two [additional CPU tests](results/efficiency/cpu/) used the same 60 images.
+For a new photo, changing the encoder memory layout and folding BatchNorm
+into convolutions reduced the student's median time from 408 to 346 ms.
+For a second or third box on the same photo, reusing image features reduced
+the median from 380 to 42 ms. All 360 masks in the reuse test matched.
+
 ## Follow-up experiments
 
 | Question | Finding | Recorded scores |

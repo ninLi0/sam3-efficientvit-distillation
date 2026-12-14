@@ -1,0 +1,57 @@
+{
+  "cpu": "11th Gen Intel(R) Core(TM) i9-11980HK @ 2.60GHz",
+  "threads": 4,
+  "torch": "2.15.0+cu132",
+  "checkpoint_sha256": "278984d66aea5d39245a45503b9345e8bba5db733fc5d27492c57ecbffac1738",
+  "seed": 65940,
+  "methods": {
+    "base": {
+      "folded": 0,
+      "channels_last": false,
+      "median_p95_ms": [
+        408.418,
+        466.355
+      ],
+      "mean_iou": 84.90330500255324,
+      "identical": 60,
+      "max_changed_pixels": 0,
+      "min_agreement": 100.0
+    },
+    "fuse": {
+      "folded": 36,
+      "channels_last": false,
+      "median_p95_ms": [
+        395.732,
+        470.558
+      ],
+      "mean_iou": 84.90322332468034,
+      "identical": 48,
+      "max_changed_pixels": 8,
+      "min_agreement": 99.99362651370299
+    },
+    "layout": {
+      "folded": 0,
+      "channels_last": true,
+      "median_p95_ms": [
+        366.575,
+        425.735
+      ],
+      "mean_iou": 84.90282218744652,
+      "identical": 44,
+      "max_changed_pixels": 10,
+      "min_agreement": 99.98326219767345
+    },
+    "both": {
+      "folded": 36,
+      "channels_last": true,
+      "median_p95_ms": [
+        346.423,
+        393.196
+      ],
+      "mean_iou": 84.90339711446107,
+      "identical": 40,
+      "max_changed_pixels": 8,
+      "min_agreement": 99.98828216545583
+    }
+  }
+}

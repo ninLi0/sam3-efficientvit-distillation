@@ -6,7 +6,7 @@
 |---|---|
 | [Main comparison](main/) | [Per-image IoU](main/box-iou.csv), [per-seed accuracy](main/test-by-seed.csv) and [paired gains with confidence intervals](main/paired-gains.csv) |
 | [Training](training/) | [Run settings](training/training-runs.csv), [25-step loss averages](training/training-curves.csv) and [loss curves](training/training-loss.png) |
-| [Efficiency](efficiency/) | [H100 training cost](efficiency/h100-training.csv) and [H100 and CPU inference timing](efficiency/inference.csv) |
+| [Efficiency](efficiency/) | [H100 training cost](efficiency/h100-training.csv), [H100 and CPU inference timing](efficiency/inference.csv) and [CPU optimizations](efficiency/cpu/) |
 | [Follow-up studies](followups/) | [Soft targets and boundary pairs](followups/distillation-by-seed.csv), [two alternative mask selections](followups/mask-selection.csv) and [weight averaging](followups/weight-averaging.csv) |
 | [Pilot and teacher](pilot/) | [Original domain comparison](pilot/pilot-summary.json), [299-image pilot check](pilot/pilot-check.csv), [teacher masks scored against human masks](pilot/teacher-sam3-cod10k.json) and [L0 reference for GPU setup](pilot/l0-original-pilot.json) |
 

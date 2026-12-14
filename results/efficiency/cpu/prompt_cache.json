@@ -1,0 +1,69 @@
+{
+  "cpu": "11th Gen Intel(R) Core(TM) i9-11980HK @ 2.60GHz",
+  "torch": "2.15.0+cu132",
+  "threads": 4,
+  "image_seed": 65940,
+  "timings": "median and p95 in ms",
+  "models": {
+    "released": {
+      "full_first_ms": [
+        369.183,
+        422.534
+      ],
+      "full_later_ms": [
+        373.261,
+        422.342
+      ],
+      "full_total_ms": [
+        1124.337,
+        1200.225
+      ],
+      "reuse_first_ms": [
+        380.607,
+        437.355
+      ],
+      "reuse_later_ms": [
+        40.678,
+        52.706
+      ],
+      "reuse_total_ms": [
+        462.541,
+        516.389
+      ],
+      "images": 60,
+      "identical_masks": 180,
+      "embedding_bytes": 4194304,
+      "checkpoint_sha256": "c4f994b01a16d48bcf2fbbb089448cfbf58fae5811edfa8113c953b8b8cc64b8"
+    },
+    "trained-s1": {
+      "full_first_ms": [
+        382.34,
+        459.18
+      ],
+      "full_later_ms": [
+        380.478,
+        487.615
+      ],
+      "full_total_ms": [
+        1142.688,
+        1438.728
+      ],
+      "reuse_first_ms": [
+        379.121,
+        485.386
+      ],
+      "reuse_later_ms": [
+        42.345,
+        58.168
+      ],
+      "reuse_total_ms": [
+        464.518,
+        589.014
+      ],
+      "images": 60,
+      "identical_masks": 180,
+      "embedding_bytes": 4194304,
+      "checkpoint_sha256": "278984d66aea5d39245a45503b9345e8bba5db733fc5d27492c57ecbffac1738"
+    }
+  }
+}
